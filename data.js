@@ -6,8 +6,20 @@ const DEFAULT_BARS = [
     name: "Brouwerij De Halve Maan",
     address: "Walplein 26",
     lat: 51.2026, lng: 3.2249,
-    tip: "Brugse Zot of Straffe Hendrik, vers van de brouwerij. Ideaal als start (rondleiding mogelijk, vooraf reserveren).",
+    time: "17:00",
+    reserved: true,
+    tip: "Jullie reservering is om 17:00, dus kom op tijd! Brugse Zot of Straffe Hendrik, vers van de brouwerij.",
     challenge: "Laat iedereen raden hoeveel kilometer de bierpijpleiding onder Brugge lang is. Wie het dichtst zit, wint.",
+  },
+  {
+    // Etenstop: kies een restaurant, dan nemen naam/adres/locatie de waarden van die keuze over.
+    id: "eten",
+    type: "food",
+    name: "🍽️ Avondeten (kies een restaurant)",
+    address: "Nog te kiezen",
+    lat: null, lng: null,
+    time: "18:45",
+    challenge: "Wie het laatst zijn bord leeg heeft, kiest het eerste bier in de volgende kroeg… voor de hele groep.",
   },
   {
     id: "2be",
@@ -121,4 +133,50 @@ const SECRET_MISSIONS = [
   "Laat de groep een kroeg kiezen die jij stiekem al in gedachten had: noteer 'm vooraf.",
   "Steel iemands plek aan tafel, minstens 3 keer zonder dat het opvalt.",
   "Laat iemand anders een bier bestellen dat jij hebt aangeraden.",
+];
+
+// Restaurantopties voor de etenstop, allemaal op loopafstand van De Halve Maan of de route.
+// Op een weekendavond met 5 personen: reserveer vooraf!
+const FOOD_OPTIONS = [
+  {
+    id: "brasserie-halve-maan",
+    name: "Brasserie De Halve Maan",
+    address: "Walplein 26",
+    lat: 51.2026, lng: 3.2249,
+    kind: "Belgische brasserie",
+    tip: "Gewoon blijven zitten na de brouwerij: 0 minuten lopen. Stoofvlees met Brugse Zot is een klassieker.",
+  },
+  {
+    id: "cambrinus",
+    name: "Bierbrasserie Cambrinus",
+    address: "Philipstockstraat 19",
+    lat: 51.2096, lng: 3.2266,
+    kind: "Bierbrasserie",
+    tip: "Eten en daarna gewoon doorgaan met de enorme bierkaart. Telt meteen als kroegstop.",
+    barId: "cambrinus",
+  },
+  {
+    id: "vlaamsche-pot",
+    name: "De Vlaamsche Pot",
+    address: "Helmstraat 3",
+    lat: 51.2068, lng: 3.2219,
+    kind: "Vlaamse keuken",
+    tip: "Traditionele Vlaamse potten: stoverij, waterzooi en mosselen.",
+  },
+  {
+    id: "den-dyver",
+    name: "Den Dyver",
+    address: "Dijver 5",
+    lat: 51.2065, lng: 3.2273,
+    kind: "Koken met bier (iets chiquer)",
+    tip: "Gerechten bereid met bier en per gang een bijpassend bier.",
+  },
+  {
+    id: "frituur",
+    name: "Frituur Chez Vincent",
+    address: "Sint-Salvatorskerkhof 1",
+    lat: 51.2055, lng: 3.2216,
+    kind: "Frietkot (snel en goedkoop)",
+    tip: "Echte Belgische frieten met stoofvleessaus. Snel gegeten, meer tijd voor bier.",
+  },
 ];

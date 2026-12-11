@@ -5,7 +5,8 @@ Web-app voor een kroegentocht in Brugge tijdens een vriendenweekend. Werkt op el
 ## Functies
 Ingesteld voor de ploeg: 🦁 Rick, 🦊 Nick L., 🐻 Nick M., 🐺 Dennis en 🦅 Kevin.
 
-- **🗺️ Route**: 9 kroegen in wandelvolgorde op een kaart, met tip, opdracht en geschatte looptijd naar de volgende stop. Navigeren via Google Maps, afvinken, overslaan, herschikken en eigen kroegen toevoegen.
+- **⏰ Planning**: 17:00 reservering bij De Halve Maan, daarna avondeten (kies uit 5 restaurants in de buurt), met aftelling. Tijden en reserveringen per stop aanpasbaar.
+- **🗺️ Route**: 9 kroegen + etenstop in wandelvolgorde op een kaart, met tip, opdracht en geschatte looptijd naar de volgende stop. Navigeren via Google Maps, afvinken, overslaan, herschikken en eigen kroegen toevoegen.
 - **🍻 Ploeg**: rondjessysteem (wie de minste rondjes gaf, is aan de beurt; iedereen krijgt +1 🍺), tellers voor bier, water en punten, en een waterherinnering bij 3 bier meer dan water.
 - **📝 Bier**: bierlogboek met sterrenscore per persoon en een top 10 van de beste bieren.
 - **🎲 Spel**: geheime missies (telefoon doorgeven, alleen de eigenaar kijkt), roulette en willekeurige opdrachten (inclusief Nick-duel).

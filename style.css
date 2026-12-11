@@ -152,3 +152,14 @@ ul.plain small { display: block; }
 .toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; pointer-events: none; transition: .25s; z-index: 2500; max-width: 90vw; text-align: center; font-size: .9rem; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 nav button span { white-space: nowrap; }
+
+/* ---------- v3: tijden & eten ---------- */
+.time-chip { display: inline-block; background: #efe5d6; border-radius: 99px; padding: 3px 10px; font-size: .85rem; font-weight: 600; margin: 4px 0; }
+.time-chip.reserved { background: #fde7b0; color: #7a4b00; }
+.time-chip.small { font-size: .7rem; padding: 1px 7px; margin: 0 0 0 6px; vertical-align: middle; }
+.time-edit { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.time-edit input { width: auto; margin: 0; padding: 5px 8px; }
+.food-options { display: grid; gap: 6px; margin-bottom: 8px; }
+.food-option { background: var(--bg); color: var(--text); text-align: left; border: 2px solid transparent; }
+.food-option small { display: block; color: var(--muted); font-size: .8rem; }
+.food-option.chosen { border-color: var(--green); background: #e8f5ec; }

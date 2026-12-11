@@ -17,14 +17,81 @@ function defaultState() {
   };
 }
 
+// Velden die tijdens de tocht veranderen; de rest (naam, tip, ...) komt altijd uit data.js.
+const BAR_DYNAMIC = ["status", "checkinTime", "challengeWinners", "time", "reserved", "choice", "autoSkipped"];
+
+function hydrateBars(saved) {
+  const bars = saved.map((b) => {
+    const def = DEFAULT_BARS.find((d) => d.id === b.id);
+    if (!def || b.custom) return b;
+    const bar = { ...def, status: "todo" };
+    BAR_DYNAMIC.forEach((k) => { if (b[k] !== undefined) bar[k] = b[k]; });
+    if (bar.choice) applyFoodChoice(bar, bar.choice);
+    return bar;
+  });
+  // Nieuwe standaardstops (bv. de etenstop) invoegen na hun voorganger
+  DEFAULT_BARS.forEach((def, i) => {
+    if (bars.some((b) => b.id === def.id)) return;
+    const prevId = DEFAULT_BARS[i - 1]?.id;
+    const at = bars.findIndex((b) => b.id === prevId);
+    bars.splice(at + 1, 0, { ...def, status: "todo" });
+  });
+  return bars;
+}
+
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && Array.isArray(saved.bars) && Array.isArray(saved.players)) {
-      return { ...defaultState(), ...saved };
+      return { ...defaultState(), ...saved, bars: hydrateBars(saved.bars) };
     }
   } catch (_) { /* corrupte opslag: begin opnieuw */ }
   return defaultState();
+}
+
+// ---------- Etenstop ----------
+function applyFoodChoice(bar, optionId) {
+  const opt = FOOD_OPTIONS.find((o) => o.id === optionId);
+  if (!opt) return;
+  Object.assign(bar, {
+    choice: opt.id,
+    name: `🍽️ ${opt.name}`,
+    address: opt.address,
+    lat: opt.lat, lng: opt.lng,
+    tip: opt.tip,
+  });
+}
+
+function chooseFood(bar, optionId) {
+  applyFoodChoice(bar, optionId);
+  const opt = FOOD_OPTIONS.find((o) => o.id === optionId);
+  // Eten in een kroeg die ook als aparte stop op de route staat? Die stop dan overslaan.
+  state.bars.forEach((b) => {
+    if (b.autoSkipped && b.id !== opt.barId) { b.status = "todo"; delete b.autoSkipped; }
+  });
+  const dup = opt.barId && state.bars.find((b) => b.id === opt.barId);
+  if (dup && dup.status === "todo") {
+    dup.status = "skipped";
+    dup.autoSkipped = true;
+    toast(`🍽️ ${opt.name} gekozen; de aparte stop is overgeslagen`);
+  } else {
+    toast(`🍽️ ${opt.name} gekozen. Vergeet niet te reserveren!`);
+  }
+}
+
+// ---------- Tijden ----------
+function timeInfo(bar) {
+  if (!bar.time) return "";
+  const [h, m] = bar.time.split(":").map(Number);
+  const target = new Date();
+  target.setHours(h, m, 0, 0);
+  const diff = Math.round((target - Date.now()) / 60000);
+  let rel = "";
+  if (bar.status === "todo") {
+    if (diff > 0 && diff <= 180) rel = diff >= 60 ? ` · nog ${Math.floor(diff / 60)}u${String(diff % 60).padStart(2, "0")}` : ` · nog ${diff} min`;
+    else if (diff <= 0 && diff > -60) rel = diff === 0 ? " · nu!" : ` · ${-diff} min te laat!`;
+  }
+  return `⏰ ${bar.time}${bar.reserved ? " · 📌 gereserveerd" : ""}${rel}`;
 }
 
 let state = loadState();
@@ -172,8 +239,8 @@ function renderHeader() {
   const pct = counted.length ? Math.round((done / counted.length) * 100) : 0;
   $("#progress-bar").style.width = pct + "%";
   $("#progress-text").textContent = done === counted.length && counted.length
-    ? `Alle ${done} kroegen gedaan! Proficiat 🎉 Kijk bij Eindstand.`
-    : `${done} van ${counted.length} kroegen · ${state.beers.length} 🍺 · ${state.rounds.length} rondjes`;
+    ? `Alle ${done} stops gedaan! Proficiat 🎉 Kijk bij Eindstand.`
+    : `${done} van ${counted.length} stops · ${state.beers.length} 🍺 · ${state.rounds.length} rondjes`;
 }
 
 // ---------- Route ----------
@@ -187,7 +254,9 @@ function renderNextStop() {
     <div class="card next">
       <div class="label">Volgende stop${walk}</div>
       <h2>${esc(bar.name)}</h2>
+      ${bar.time ? `<div class="time-chip ${bar.reserved ? "reserved" : ""}">${timeInfo(bar)}</div>` : ""}
       ${bar.tip ? `<p class="hint">${esc(bar.tip)}</p>` : ""}
+      ${bar.type === "food" && !bar.choice ? `<p><button class="secondary" data-action="toggle" data-id="${bar.id}">👇 Kies waar jullie eten</button></p>` : ""}
       <div class="actions">
         <a class="btn" href="${navUrl(bar)}" target="_blank" rel="noopener">🚶 Navigeer</a>
         <button class="success" data-action="checkin" data-id="${bar.id}">✅ We zijn er!</button>
@@ -207,11 +276,16 @@ function renderStops() {
       <li class="stop ${bar.status} ${open ? "open" : ""}">
         <div class="stop-head" data-action="toggle" data-id="${bar.id}">
           <div class="stop-num">${bar.status === "done" ? "✓" : i + 1}</div>
-          <div class="stop-title">${esc(bar.name)}<small>${esc(bar.address)}${bar.lat == null ? " · geen locatie" : ""}${beersHere ? ` · ${beersHere} 🍺` : ""}</small></div>
+          <div class="stop-title">${esc(bar.name)}${bar.time ? `<span class="time-chip small ${bar.reserved ? "reserved" : ""}">⏰ ${bar.time}${bar.reserved ? " 📌" : ""}</span>` : ""}<small>${esc(bar.address)}${bar.lat == null ? " · geen locatie" : ""}${beersHere ? ` · ${beersHere} 🍺` : ""}</small></div>
           <div>${open ? "▲" : "▼"}</div>
         </div>
         <div class="stop-body">
+          ${bar.type === "food" ? renderFoodOptions(bar) : ""}
           ${bar.tip ? `<p>💡 ${esc(bar.tip)}</p>` : ""}
+          <div class="time-edit">
+            <label>⏰ <input type="time" value="${bar.time || ""}" data-time="${bar.id}"></label>
+            <button class="small ${bar.reserved ? "success" : "secondary"}" data-action="reserve" data-id="${bar.id}">📌 ${bar.reserved ? "Gereserveerd" : "Niet gereserveerd"}</button>
+          </div>
           ${bar.challenge ? `<p class="challenge">🎯 <b>Opdracht:</b> ${esc(bar.challenge)}</p>
             <p class="hint">Wie won de opdracht? (+1 ⭐, tik nogmaals om terug te draaien)</p>
             <div class="actions">${playerBtns}</div>` : ""}
@@ -232,6 +306,16 @@ function renderStops() {
   }).join("");
 }
 
+function renderFoodOptions(bar) {
+  return `<p><b>Waar eten we?</b> <span class="hint">Met z'n vijven op een weekendavond: bel vooraf om te reserveren!</span></p>
+    <div class="food-options">${FOOD_OPTIONS.map((o) => `
+      <button class="food-option ${bar.choice === o.id ? "chosen" : ""}" data-action="food" data-id="${bar.id}" data-option="${o.id}">
+        <b>${bar.choice === o.id ? "✅ " : ""}${esc(o.name)}</b>
+        <small>${esc(o.kind)} · ${esc(o.address)}</small>
+      </button>`).join("")}
+    </div>`;
+}
+
 function handleStopAction(e) {
   const el = e.target.closest("[data-action]");
   if (!el) return;
@@ -248,10 +332,18 @@ function handleStopAction(e) {
       bar.status = "done";
       bar.checkinTime = Date.now();
       state.openId = bar.id;
-      toast(`🍻 Welkom in ${bar.name}! Nu aan de beurt voor een rondje: ${nextPayer()?.name ?? "?"}`);
+      toast(bar.type === "food"
+        ? "🍽️ Eet smakelijk! Drankjes aan tafel? Gebruik het rondje bij Ploeg."
+        : `🍻 Welkom in ${bar.name}! Nu aan de beurt voor een rondje: ${nextPayer()?.name ?? "?"}`);
       break;
     case "skip":
       bar.status = "skipped";
+      break;
+    case "food":
+      chooseFood(bar, el.dataset.option);
+      break;
+    case "reserve":
+      bar.reserved = !bar.reserved;
       break;
     case "undo":
       bar.status = "todo";
@@ -541,23 +633,20 @@ function newChallenge() {
 function compactState() {
   const slimBar = (b) => {
     if (b.custom) return b;
-    const { id, status, checkinTime, challengeWinners } = b;
-    return { id, status, checkinTime, challengeWinners };
+    const slim = { id: b.id };
+    BAR_DYNAMIC.forEach((k) => { if (b[k] !== undefined) slim[k] = b[k]; });
+    return slim;
   };
   const slimPlayer = (p) => (p.custom ? p : { id: p.id, water: p.water, points: p.points });
   return { ...state, openId: null, bars: state.bars.map(slimBar), players: state.players.map(slimPlayer) };
 }
 
 function expandState(s) {
-  const fullBar = (b) => {
-    const def = DEFAULT_BARS.find((d) => d.id === b.id);
-    return def ? { ...def, ...b } : b;
-  };
   const fullPlayer = (p) => {
     const def = DEFAULT_PLAYERS.find((d) => d.id === p.id);
     return def ? { ...def, ...p } : p;
   };
-  return { ...defaultState(), ...s, bars: s.bars.map(fullBar), players: s.players.map(fullPlayer) };
+  return { ...defaultState(), ...s, bars: hydrateBars(s.bars), players: s.players.map(fullPlayer) };
 }
 
 function encodeState() {
@@ -677,6 +766,13 @@ function setupEvents() {
 
   $("#stop-list").addEventListener("click", handleStopAction);
   $("#next-stop").addEventListener("click", handleStopAction);
+  $("#stop-list").addEventListener("change", (e) => {
+    const id = e.target.dataset.time;
+    const bar = id && state.bars.find((b) => b.id === id);
+    if (!bar) return;
+    bar.time = e.target.value || undefined;
+    save();
+  });
   $("#player-cards").addEventListener("click", handlePlayerAction);
   $("#round-btn").addEventListener("click", giveRound);
   $("#beer-form").addEventListener("submit", submitBeer);
@@ -730,6 +826,8 @@ function setupEvents() {
     save();
   });
 }
+
+setInterval(renderNextStop, 60000);
 
 importFromHash();
 initMap();
