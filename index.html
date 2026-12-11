@@ -25,6 +25,7 @@
     <!-- ROUTE -->
     <section id="tab-route" class="tab active">
       <div id="map"></div>
+      <div id="now-rules"></div>
       <div id="next-stop"></div>
       <ol id="stop-list"></ol>
       <details class="card">
@@ -65,8 +66,12 @@
         <h2>📝 Bier loggen</h2>
         <form id="beer-form">
           <select name="player" id="beer-player"></select>
-          <input name="beer" list="beer-list" placeholder="Welk bier? (bv. Brugse Zot)" required autocomplete="off">
+          <div class="row beer-row">
+            <input name="beer" list="beer-list" placeholder="Welk bier? (bv. Brugse Zot)" required autocomplete="off">
+            <input name="abv" type="number" step="0.1" min="0" max="20" placeholder="% alc." class="abv">
+          </div>
           <datalist id="beer-list"></datalist>
+          <p id="stair-hint" class="stair-hint"></p>
           <div class="stars" id="beer-stars"></div>
           <button type="submit">Opslaan</button>
         </form>
@@ -83,6 +88,12 @@
 
     <!-- SPEL -->
     <section id="tab-spel" class="tab">
+      <div class="card">
+        <h2>📜 Huisregels</h2>
+        <p class="hint">Vink aan wat er vandaag geldt. 🤖 = de app helpt mee.</p>
+        <div id="rules"></div>
+        <p class="penalty-note"><b>🟥 Strafpunt?</b> De groep kiest: een glas water in één keer, bitterballen of chips halen voor de groep, of een opdracht uit 🃏 hieronder. Wie aan het eind de meeste strafpunten heeft, haalt morgen de koffiekoeken. ☕🥐</p>
+      </div>
       <div class="card">
         <h2>🕵️ Geheime missies</h2>
         <p class="hint">Iedereen krijgt een geheime missie. Geef de telefoon door: alleen de eigenaar mag kijken! Voltooid = ⭐⭐⭐.</p>

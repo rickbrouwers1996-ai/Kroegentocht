@@ -169,3 +169,26 @@ nav button span { white-space: nowrap; }
 .phase-head:first-child { margin-top: 4px; }
 .card.warning { background: #fff1e0; border-left: 5px solid #e07a00; font-weight: 600; }
 .card.warning .actions { font-weight: 400; }
+
+/* ---------- v5: huisregels ---------- */
+.rule { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; margin-bottom: 6px; background: var(--bg); cursor: pointer; border: 2px solid transparent; }
+.rule.on { border-color: var(--gold); background: #fff6dd; }
+.rule input { width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 20px; accent-color: var(--bordeaux); }
+.rule-icon { font-size: 1.4rem; line-height: 1; }
+.rule small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.penalty-note { background: #fde8e6; border-radius: 10px; padding: 10px; font-size: .85rem; margin-bottom: 0; }
+.card.now-rules { border-left: 5px solid var(--bordeaux); }
+.card.now-rules .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 4px; }
+.card.now-rules > div + div { margin-top: 6px; }
+.beer-row .abv { flex: 0 0 90px; }
+.beer-row { margin-bottom: 8px; }
+.stair-hint { font-size: .85rem; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; }
+.stair-hint:empty { display: none; }
+.danger-text { color: #b3261e; }
+button.badge { color: var(--text); cursor: pointer; border: 0; font: inherit; font-size: .75rem; }
+.badge.joker { background: #e7defa; }
+.badge.used { opacity: .5; text-decoration: line-through; }
+.counters { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.counters .counter { padding: 6px 0; gap: 2px; }
+.counters .counter button { padding: 2px 6px; }
+.counters .counter b { font-size: 1.15rem; }

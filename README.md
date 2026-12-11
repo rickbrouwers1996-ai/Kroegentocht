@@ -9,6 +9,7 @@ Ingesteld voor de ploeg: 🦁 Rick, 🦊 Nick L., 🐻 Nick M., 🐺 Dennis en �
 - **🗺️ Route**: 9 kroegen + etenstop in wandelvolgorde, verdeeld in middag / brouwerij & eten / avond op een kaart, met tip, opdracht en geschatte looptijd naar de volgende stop. Navigeren via Google Maps, afvinken, overslaan, herschikken en eigen kroegen toevoegen.
 - **🍻 Ploeg**: rondjessysteem (wie de minste rondjes gaf, is aan de beurt; iedereen krijgt +1 🍺), tellers voor bier, water en punten, en een waterherinnering bij 3 bier meer dan water.
 - **📝 Bier**: bierlogboek met sterrenscore per persoon en een top 10 van de beste bieren.
+- **📜 Huisregels**: kies zelf welke drankspelregels gelden, zoals 🪜 trapje op/trapje af (de app checkt het alcoholpercentage), 🤴 kroegkoning met decreet, 🚫 verboden woord per kroeg, 🦊 Welke Nick?, 🕐 klokslag, 🃏 joker en meer. Strafpunten 🟥 per persoon; de Regelbreker haalt de koffiekoeken.
 - **🎲 Spel**: geheime missies (telefoon doorgeven, alleen de eigenaar kijkt), roulette en willekeurige opdrachten (inclusief Nick-duel).
 - **🏆 Eindstand**: de avond in cijfers (bieren, rondjes, km gelopen…) en awards zoals Koning van Brugge, Gulle Gever en Waterkampioen.
 - **🔗 Stand delen**: één link naar de groepsapp; wie hem opent, krijgt dezelfde stand.

@@ -14,13 +14,14 @@ function defaultState() {
     beers: [],
     rounds: [],
     missions: {},
+    rules: [...DEFAULT_RULES],
     openId: null,
     routeVersion: ROUTE_VERSION,
   };
 }
 
 // Velden die tijdens de tocht veranderen; de rest (naam, tip, ...) komt altijd uit data.js.
-const BAR_DYNAMIC = ["status", "checkinTime", "challengeWinners", "time", "reserved", "choice", "autoSkipped"];
+const BAR_DYNAMIC = ["status", "checkinTime", "challengeWinners", "time", "reserved", "choice", "autoSkipped", "king", "decree", "forbidden"];
 
 function hydrateBars(saved) {
   const bars = saved.map((b) => {
@@ -370,9 +371,12 @@ function handleStopAction(e) {
       bar.status = "done";
       bar.checkinTime = Date.now();
       state.openId = bar.id;
-      toast(bar.type === "food"
-        ? "🍽️ Eet smakelijk! Drankjes aan tafel? Gebruik het rondje bij Ploeg."
-        : `🍻 Welkom in ${bar.name}! Nu aan de beurt voor een rondje: ${nextPayer()?.name ?? "?"}`);
+      {
+        const ruleMsgs = assignStopRules(bar);
+        toast(bar.type === "food"
+          ? `🍽️ Eet smakelijk!${ruleOn("trapje") ? " Na het eten gaat het trapje áf ⬇️" : ""}`
+          : `🍻 Welkom in ${bar.name}! Rondje: ${nextPayer()?.name ?? "?"}${ruleMsgs.length ? " · " + ruleMsgs.join(" · ") : ""}`);
+      }
       break;
     case "skip":
       bar.status = "skipped";
@@ -412,6 +416,103 @@ function handleStopAction(e) {
   save();
 }
 
+// ---------- Huisregels ----------
+const ruleOn = (id) => (state.rules || []).includes(id);
+
+function renderRules() {
+  $("#rules").innerHTML = HOUSE_RULES.map((r) => `
+    <label class="rule ${ruleOn(r.id) ? "on" : ""}">
+      <input type="checkbox" data-rule="${r.id}" ${ruleOn(r.id) ? "checked" : ""}>
+      <span class="rule-icon">${r.icon}</span>
+      <span><b>${r.title}</b>${r.auto ? ` <span class="hint">🤖</span>` : ""}<small>${esc(r.desc)}</small></span>
+    </label>`).join("");
+}
+
+// Bij binnenkomst in een kroeg: koning, decreet en verboden woord bepalen.
+function assignStopRules(bar) {
+  if (bar.type === "food") return [];
+  const msgs = [];
+  if (ruleOn("koning") && !bar.king && state.players.length) {
+    const times = (pid) => state.bars.filter((b) => b.king === pid).length;
+    const min = Math.min(...state.players.map((p) => times(p.id)));
+    const king = random(state.players.filter((p) => times(p.id) === min));
+    bar.king = king.id;
+    bar.decree = random(KING_DECREES);
+    msgs.push(`🤴 ${king.name} is koning`);
+  }
+  if (ruleOn("woord") && !bar.forbidden) {
+    const used = state.bars.map((b) => b.forbidden);
+    const pool = FORBIDDEN_WORDS.filter((w) => !used.includes(w));
+    bar.forbidden = random(pool.length ? pool : FORBIDDEN_WORDS);
+    msgs.push(`🚫 verboden: "${bar.forbidden}"`);
+  }
+  return msgs;
+}
+
+// "Nu geldt"-kaart bovenaan de route, voor de kroeg waar we zitten.
+function renderNowRules() {
+  const bar = currentBar();
+  const lines = [];
+  if (bar && bar.status === "done") {
+    if (ruleOn("koning") && bar.king) lines.push(`🤴 <b>Kroegkoning: ${tag(player(bar.king))}</b><br><span class="hint">Decreet: ${esc(bar.decree || "")}</span>`);
+    if (ruleOn("woord") && bar.forbidden) lines.push(`🚫 <b>Verboden woord: "${esc(bar.forbidden)}"</b>`);
+  }
+  if (ruleOn("trapje")) lines.push(`🪜 <b>${stairDir() === "op" ? "Trapje óp ⬆️ (tot het eten)" : "Trapje áf ⬇️ (na het eten)"}</b>`);
+  const others = HOUSE_RULES.filter((r) => ruleOn(r.id) && !["koning", "woord", "trapje"].includes(r.id));
+  if (others.length) lines.push(`<span class="hint">Ook: ${others.map((r) => `${r.icon} ${r.title}`).join(" · ")}</span>`);
+  $("#now-rules").innerHTML = lines.length
+    ? `<div class="card now-rules"><div class="label">📜 Nu geldt</div>${lines.map((l) => `<div>${l}</div>`).join("")}</div>`
+    : "";
+}
+
+// Trapje: "op" tot en met het eten, daarna "af".
+function stairDir() {
+  const food = state.bars.find((b) => b.type === "food");
+  return food && food.status === "done" ? "af" : "op";
+}
+
+function lastAbv(pid) {
+  for (let i = state.beers.length - 1; i >= 0; i--) {
+    const b = state.beers[i];
+    if (b.playerId === pid && b.abv) return b;
+  }
+  return null;
+}
+
+// true = mag, false = trapje gebroken
+function stairOk(pid, abv) {
+  const prev = lastAbv(pid);
+  if (!prev || !abv) return true;
+  return stairDir() === "op" ? abv >= prev.abv : abv <= prev.abv;
+}
+
+function renderStairHint() {
+  const el = $("#stair-hint");
+  if (!ruleOn("trapje")) { el.innerHTML = ""; return; }
+  const pid = $("#beer-player").value;
+  const p = player(pid);
+  const prev = lastAbv(pid);
+  const dir = stairDir();
+  const abv = parseFloat($("#beer-form").abv.value);
+  let html = `🪜 Trapje <b>${dir === "op" ? "óp ⬆️" : "áf ⬇️"}</b>. `;
+  html += prev
+    ? `${esc(p?.name ?? "")} zat op <b>${prev.abv}%</b> (${esc(prev.beer)}) → volgende ${dir === "op" ? "minstens" : "hooguit"} ${prev.abv}%.`
+    : `${esc(p?.name ?? "")} heeft nog geen bier met % gelogd: alles mag.`;
+  if (abv && !stairOk(pid, abv)) html += ` <b class="danger-text">⚠️ ${abv}% breekt het trapje!</b>`;
+  el.innerHTML = html;
+}
+
+let lastChimeHour = new Date().getHours();
+function checkKlokslag() {
+  const h = new Date().getHours();
+  if (h === lastChimeHour) return;
+  lastChimeHour = h;
+  if (!ruleOn("klokslag") || !state.bars.some((b) => b.status === "done")) return;
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  openModal(`<h2>🕐 Klokslag ${h}:00!</h2><p class="big-text">Iedereen staat op en proost. De laatste krijgt een strafpunt!</p>
+    <button data-modal="close">Proost! 🍻</button>`);
+}
+
 // ---------- Ploeg ----------
 function renderPloeg() {
   const np = nextPayer();
@@ -431,7 +532,7 @@ function renderPloeg() {
 
   $("#player-cards").innerHTML = state.players.map((p) => {
     const beers = beersOf(p.id);
-    const needsWater = beers - p.water >= 3;
+    const needsWater = beers - p.water >= (ruleOn("water") ? 2 : 3);
     const mission = state.missions[p.id];
     return `
       <div class="card player" style="border-left-color:${p.color}">
@@ -443,20 +544,24 @@ function renderPloeg() {
             ${needsWater ? `<span class="badge water">💧 tijd voor water!</span>` : ""}
             ${mission?.done ? `<span class="badge">🕵️ missie ✓</span>` : ""}
             <span class="badge">💸 ${roundsOf(p.id)}</span>
+            ${ruleOn("joker") ? (p.jokerUsed
+              ? `<span class="badge used">🃏 ingezet</span>`
+              : `<button class="badge joker" data-action="joker" data-id="${p.id}">🃏 joker</button>`) : ""}
           </div>
         </div>
         <div class="counters">
           ${counter(p, "beer", beers, "🍺")}
           ${counter(p, "water", p.water, "💧")}
           ${counter(p, "points", p.points, "⭐")}
+          ${counter(p, "penalty", p.penalty || 0, "🟥")}
         </div>
         ${p.custom ? `<button class="link" data-action="remove" data-id="${p.id}">verwijderen</button>` : ""}
       </div>`;
   }).join("");
 }
 
-function addBeer(playerId, beer = "", rating = 0) {
-  state.beers.push({ id: uid(), playerId, beer, rating, barId: currentBar()?.id ?? null, time: Date.now() });
+function addBeer(playerId, beer = "", rating = 0, abv = null) {
+  state.beers.push({ id: uid(), playerId, beer, rating, abv, barId: currentBar()?.id ?? null, time: Date.now() });
 }
 
 function handlePlayerAction(e) {
@@ -468,7 +573,7 @@ function handlePlayerAction(e) {
   switch (el.dataset.action) {
     case "inc":
       if (key === "beer") addBeer(p.id);
-      else p[key]++;
+      else p[key] = (p[key] || 0) + 1;
       break;
     case "dec":
       if (key === "beer") {
@@ -477,8 +582,13 @@ function handlePlayerAction(e) {
           if (state.beers[i].playerId === p.id) { state.beers.splice(i, 1); break; }
         }
       } else {
-        p[key] = Math.max(0, p[key] - 1);
+        p[key] = Math.max(0, (p[key] || 0) - 1);
       }
+      break;
+    case "joker":
+      if (!confirm(`${p.name} zet zijn joker in? Dat kan maar één keer!`)) return;
+      p.jokerUsed = true;
+      toast(`🃏 ${p.name} zet zijn joker in!`);
       break;
     case "remove":
       if (!confirm(`${p.name} verwijderen?`)) return;
@@ -539,7 +649,7 @@ function renderBier() {
   $("#beer-log").innerHTML = named.length
     ? named.slice().reverse().map((b) => `
         <li>
-          <div><b>${esc(b.beer)}</b> ${b.rating ? `<span class="stars-inline">${"★".repeat(b.rating)}</span>` : ""}
+          <div><b>${esc(b.beer)}</b>${b.abv ? ` <span class="hint">${b.abv}%</span>` : ""} ${b.rating ? `<span class="stars-inline">${"★".repeat(b.rating)}</span>` : ""}
             <small class="hint">${tag(player(b.playerId))} · ${esc(barName(b.barId))} · ${timeStr(b.time)}</small></div>
           <button class="link" data-action="del-beer" data-id="${b.id}">✕</button>
         </li>`).join("")
@@ -552,15 +662,25 @@ function submitBeer(e) {
   const name = f.beer.value.trim();
   if (!name) return;
   const pid = f.player.value;
+  const abv = parseFloat(f.abv.value) || null;
+  const broken = ruleOn("trapje") && !stairOk(pid, abv);
   // Was er een anoniem bier (via + of rondje) van deze speler in deze kroeg? Vul dat in i.p.v. dubbel tellen.
   const barId = currentBar()?.id ?? null;
   const anon = [...state.beers].reverse().find((b) => b.playerId === pid && !b.beer && b.barId === barId);
-  if (anon) { anon.beer = name; anon.rating = beerRating; }
-  else addBeer(pid, name, beerRating);
+  if (anon) { anon.beer = name; anon.rating = beerRating; anon.abv = abv; }
+  else addBeer(pid, name, beerRating, abv);
   f.beer.value = "";
+  f.abv.value = "";
   beerRating = 0;
+  if (broken) {
+    const p = player(pid);
+    p.penalty = (p.penalty || 0) + 1;
+    openModal(`<h2>🪜 Trapje gebroken!</h2><p>${tag(p)} ging ${stairDir() === "op" ? "omlaag" : "omhoog"} in percentage. <b>Strafpunt!</b> 🟥</p>
+      <p class="hint">Was het een vergissing? Haal het strafpunt weg bij Ploeg.</p><button data-modal="close">Oeps</button>`);
+  } else {
+    toast(`📝 ${name} gelogd voor ${player(pid).name}`);
+  }
   save();
-  toast(`📝 ${name} gelogd voor ${player(pid).name}`);
 }
 
 // ---------- Spel ----------
@@ -675,7 +795,7 @@ function compactState() {
     BAR_DYNAMIC.forEach((k) => { if (b[k] !== undefined) slim[k] = b[k]; });
     return slim;
   };
-  const slimPlayer = (p) => (p.custom ? p : { id: p.id, water: p.water, points: p.points });
+  const slimPlayer = (p) => (p.custom ? p : { id: p.id, water: p.water, points: p.points, penalty: p.penalty, jokerUsed: p.jokerUsed });
   return { ...state, openId: null, bars: state.bars.map(slimBar), players: state.players.map(slimPlayer) };
 }
 
@@ -762,6 +882,7 @@ function renderEind() {
     { icon: "💧", title: "Waterkampioen", desc: "meeste glazen water", score: (p) => p.water },
     { icon: "🧐", title: "Bierkenner", desc: "meeste verschillende bieren gelogd", score: (p) => distinctOf(p.id) },
     { icon: "😍", title: "Optimist", desc: "hoogste gemiddelde beoordeling", score: avgRating, fmt: (v) => v.toFixed(1) + " ★" },
+    { icon: "🟥", title: "Regelbreker", desc: "meeste strafpunten (haalt de koffiekoeken)", score: (p) => p.penalty || 0 },
     { icon: "🕵️", title: "Meesterspion", desc: "geheime missie voltooid", score: (p) => (state.missions[p.id]?.done ? 1 : 0), fmt: () => "✓" },
   ];
 
@@ -789,6 +910,9 @@ function render() {
   renderBierForm();
   renderBier();
   renderMissions();
+  renderRules();
+  renderNowRules();
+  renderStairHint();
   renderEind();
 }
 
@@ -827,6 +951,21 @@ function setupEvents() {
     save();
   });
   $("#missions").addEventListener("click", handleMissionAction);
+  $("#rules").addEventListener("change", (e) => {
+    const id = e.target.dataset.rule;
+    if (!id) return;
+    state.rules = state.rules || [];
+    state.rules = e.target.checked ? [...state.rules, id] : state.rules.filter((r) => r !== id);
+    save();
+  });
+  const beerForm = $("#beer-form");
+  beerForm.beer.addEventListener("input", () => {
+    const abv = BEER_ABV[beerForm.beer.value.trim().toLowerCase()];
+    if (abv) beerForm.abv.value = abv;
+    renderStairHint();
+  });
+  beerForm.abv.addEventListener("input", renderStairHint);
+  $("#beer-player").addEventListener("change", renderStairHint);
   $("#modal").addEventListener("click", handleModal);
 
   $("#add-player-form").addEventListener("submit", (e) => {
@@ -865,7 +1004,8 @@ function setupEvents() {
   });
 }
 
-setInterval(renderNextStop, 60000);
+setInterval(() => { renderNextStop(); renderNowRules(); }, 60000);
+setInterval(checkKlokslag, 20000);
 
 importFromHash();
 initMap();

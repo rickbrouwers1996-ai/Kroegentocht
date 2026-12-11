@@ -207,3 +207,55 @@ const PHASES = {
   brouwerij: "🍺 Brouwerij & eten",
   avond: "🌙 Avond",
 };
+
+// Alcoholpercentages (bij benadering) voor "trapje op, trapje af"
+const BEER_ABV = {
+  "brugse zot blond": 6.0, "brugse zot dubbel": 7.5, "straffe hendrik tripel": 9.0,
+  "straffe hendrik quadrupel": 11.0, "tripel van de garre": 11.0, "brugge tripel": 8.7,
+  "westmalle tripel": 9.5, "westmalle dubbel": 7.0, "westvleteren 12": 10.2, "rochefort 10": 11.3,
+  "orval": 6.2, "chimay blauw": 9.0, "duvel": 8.5, "kwak": 8.4, "tripel karmeliet": 8.4,
+  "gulden draak": 10.5, "la chouffe": 8.0, "st. bernardus abt 12": 10.0, "kriek": 4.0,
+  "jupiler": 5.2, "leffe blond": 6.6,
+};
+
+// Huisregels: de groep kiest welke gelden. auto = de app helpt mee.
+const HOUSE_RULES = [
+  { id: "trapje", icon: "🪜", title: "Trapje op, trapje af", auto: true,
+    desc: "Tot het eten moet elk bier minstens even sterk zijn als je vorige. Na het eten gaat het trapje af: elk bier even sterk of lichter. De app checkt het bij het bierlogboek. Trapje gebroken = strafpunt." },
+  { id: "kleuren", icon: "🎨", title: "Kleurentrapje",
+    desc: "Variant op het trapje: blond → amber → bruin → donker, en na het eten weer terug naar blond." },
+  { id: "koning", icon: "🤴", title: "Kroegkoning", auto: true,
+    desc: "In elke kroeg wijst de app een koning aan (iedereen komt eerlijk aan de beurt) met een koninklijk decreet dat geldt tot de volgende kroeg." },
+  { id: "woord", icon: "🚫", title: "Verboden woord", auto: true,
+    desc: "Per kroeg kiest de app een verboden woord. Wie het zegt: strafpunt." },
+  { id: "nick", icon: "🦊", title: "Welke Nick?",
+    desc: "Wie alleen 'Nick' zegt, moet binnen 3 seconden 'L.' of 'M.' toevoegen. Te laat? Strafpunt." },
+  { id: "links", icon: "🤚", title: "Linkerhand",
+    desc: "Drinken alleen met je niet-schrijfhand. Betrapt = strafpunt." },
+  { id: "telefoon", icon: "📱", title: "Telefoontoren",
+    desc: "In elke kroeg gaan de telefoons op een stapel. Wie als eerste de zijne pakt, krijgt een strafpunt (de kapitein met de app uitgezonderd)." },
+  { id: "water", icon: "💧", title: "Wet van drie", auto: true,
+    desc: "Elk derde drankje is water. De app geeft een seintje bij 2 bier meer dan water." },
+  { id: "klokslag", icon: "🕐", title: "Klokslag", auto: true,
+    desc: "Op elk heel uur staat iedereen op en proost. De laatste krijgt een strafpunt. De app geeft een seintje." },
+  { id: "duim", icon: "👍", title: "Duimmeester",
+    desc: "Wie het laatst de kroeg binnenkomt, is duimmeester. Legt hij stiekem zijn duim op tafel, dan doet iedereen mee. De laatste die het doorheeft: strafpunt." },
+  { id: "joker", icon: "🃏", title: "Joker", auto: true,
+    desc: "Iedereen heeft één joker per tocht: één strafpunt of opdracht weigeren. Inzetten bij Ploeg." },
+];
+const DEFAULT_RULES = ["trapje", "koning", "woord", "nick"];
+
+const FORBIDDEN_WORDS = ["ja", "nee", "bier", "Brugge", "drinken", "ik", "proost", "glas", "oké", "wc", "zo", "echt"];
+
+const KING_DECREES = [
+  "Iedereen spreekt de koning aan met 'Majesteit'.",
+  "Geen voornamen. Wie er toch een gebruikt: strafpunt.",
+  "Elke zin eindigt met 'jongen'.",
+  "Voor elke slok zeg je 'santé'.",
+  "Niemand mag naar zijn telefoon kijken (behalve de koning).",
+  "Wie vloekt: strafpunt.",
+  "Iedereen praat met een Frans accent.",
+  "Wie lacht om een grap van de koning krijgt een punt. Wie niet lacht: strafpunt.",
+  "Niemand mag wijzen. Met je elleboog mag wel.",
+  "De koning kiest wie de volgende keer naar de bar gaat.",
+];
