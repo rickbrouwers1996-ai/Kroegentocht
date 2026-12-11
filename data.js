@@ -89,3 +89,36 @@ const GENERIC_CHALLENGES = [
   "Vertel een gênant verhaal over de persoon links van je.",
   "Bedenk een bijnaam voor deze kroeg. De groep stemt over de beste.",
 ];
+
+// De ploeg. "name" is de korte naam in de app (twee Nicks, dus met initiaal).
+const DEFAULT_PLAYERS = [
+  { id: "rick",   name: "Rick",    full: "Rick",               emoji: "🦁", color: "#c0392b" },
+  { id: "nick-l", name: "Nick L.", full: "Nick Liebregts",     emoji: "🦊", color: "#d35400" },
+  { id: "nick-m", name: "Nick M.", full: "Nick Moelands",      emoji: "🐻", color: "#8e5b2c" },
+  { id: "dennis", name: "Dennis",  full: "Dennis van Engelen", emoji: "🐺", color: "#2c6e9e" },
+  { id: "kevin",  name: "Kevin",   full: "Kevin Nijmeijer",    emoji: "🦅", color: "#2e7d4f" },
+];
+
+// Suggesties voor het bierlogboek
+const BEER_SUGGESTIONS = [
+  "Brugse Zot Blond", "Brugse Zot Dubbel", "Straffe Hendrik Tripel", "Straffe Hendrik Quadrupel",
+  "Tripel van de Garre", "Brugge Tripel", "Westmalle Tripel", "Westmalle Dubbel", "Westvleteren 12",
+  "Rochefort 10", "Orval", "Chimay Blauw", "Duvel", "Kwak", "Tripel Karmeliet", "Gulden Draak",
+  "La Chouffe", "St. Bernardus Abt 12", "Kriek", "Jupiler", "Leffe Blond",
+];
+
+// Geheime missies: iedereen krijgt er één, alleen hij mag 'm zien. Voltooid = 3 punten.
+const SECRET_MISSIONS = [
+  "Laat iemand anders een foto van jou maken zonder dat hij doorheeft dat het jouw idee was.",
+  "Krijg iemand zover dat hij 'Brugse Zot' zegt zonder dat je het woord zelf noemt.",
+  "Zorg dat de hele groep tegelijk proost, op jouw initiatief, minstens 3 keer vanavond.",
+  "Laat een barman of serveerster jouw naam onthouden en die later terug gebruiken.",
+  "Verwerk het woord 'zwaan' 5 keer onopgemerkt in gesprekken.",
+  "Krijg een van de anderen zover dat hij jouw bier betaalt, zonder dat het zijn beurt is.",
+  "Laat iemand van de groep een liedje zingen (al is het maar één regel).",
+  "Zorg dat iemand anders zijn jas of trui laat liggen en jij hem 'redt'.",
+  "Krijg een high five van een onbekende.",
+  "Laat de groep een kroeg kiezen die jij stiekem al in gedachten had: noteer 'm vooraf.",
+  "Steel iemands plek aan tafel, minstens 3 keer zonder dat het opvalt.",
+  "Laat iemand anders een bier bestellen dat jij hebt aangeraden.",
+];

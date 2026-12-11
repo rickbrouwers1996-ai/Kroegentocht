@@ -3,16 +3,20 @@
 Web-app voor een kroegentocht in Brugge tijdens een vriendenweekend. Werkt op elke telefoon, zonder installatie of build-stap.
 
 ## Functies
-- **Route**: 9 kroegen in wandelvolgorde op een kaart (OpenStreetMap), met tips en een opdracht per kroeg
-- **Navigatie**: één tik opent Google Maps met wandelroute naar de volgende stop
-- **Afvinken, overslaan, herschikken** en **eigen kroegen toevoegen** (locatie kiezen via de kaart)
-- **Scores**: per deelnemer bier 🍺, water 💧 en punten ⭐ bijhouden, met een 👑 voor de leider
-- **Spelletjes**: "wie betaalt het rondje"-roulette en willekeurige opdrachten
+Ingesteld voor de ploeg: 🦁 Rick, 🦊 Nick L., 🐻 Nick M., 🐺 Dennis en 🦅 Kevin.
 
-Gegevens worden opgeslagen in de browser (localStorage) van het toestel. Laat één persoon de "kapitein" zijn die de scores bijhoudt.
+- **🗺️ Route**: 9 kroegen in wandelvolgorde op een kaart, met tip, opdracht en geschatte looptijd naar de volgende stop. Navigeren via Google Maps, afvinken, overslaan, herschikken en eigen kroegen toevoegen.
+- **🍻 Ploeg**: rondjessysteem (wie de minste rondjes gaf, is aan de beurt; iedereen krijgt +1 🍺), tellers voor bier, water en punten, en een waterherinnering bij 3 bier meer dan water.
+- **📝 Bier**: bierlogboek met sterrenscore per persoon en een top 10 van de beste bieren.
+- **🎲 Spel**: geheime missies (telefoon doorgeven, alleen de eigenaar kijkt), roulette en willekeurige opdrachten (inclusief Nick-duel).
+- **🏆 Eindstand**: de avond in cijfers (bieren, rondjes, km gelopen…) en awards zoals Koning van Brugge, Gulle Gever en Waterkampioen.
+- **🔗 Stand delen**: één link naar de groepsapp; wie hem opent, krijgt dezelfde stand.
+- **📱 Installeerbaar en offline**: "Zet op beginscherm"; werkt ook bij slecht bereik (na één keer laden).
+
+Gegevens worden in de browser van het toestel bewaard. Laat één persoon de "kapitein" zijn die de stand bijhoudt en af en toe deelt.
 
 ## Lokaal openen
-Open `index.html` in een browser, of:
+Start een lokale server (nodig voor offline-modus):
 ```
 python3 -m http.server 8000
 ```
@@ -22,4 +26,4 @@ python3 -m http.server 8000
 - **GitHub Pages**: Settings → Pages → Deploy from branch → kies de branch en `/ (root)`
 
 ## Kroegen aanpassen
-Bewerk `data.js`. Openingsuren wisselen, check ze vooraf!
+Bewerk `data.js` (kroegen, ploeg, biersuggesties, missies). Openingsuren wisselen, check ze vooraf!
