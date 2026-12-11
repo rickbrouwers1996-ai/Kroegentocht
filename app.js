@@ -8,7 +8,7 @@ const ROUTE_VERSION = 2; // 2 = start om 14:00 (middagronde vóór De Halve Maan
 // rounds:  [{ playerId, barId, time }]                       (💸 = aantal rondjes gegeven)
 // missions:{ [playerId]: { text, seen, done } }
 // deck:    [cardId]  resterende kaarten (geschud), bv. "H-7" = harten 7, "JOKER-1"
-// draws:   [{ id, cardId, playerId, barId, time, hofnar }]
+// draws:   [{ id, cardId, playerId, barId, time }]  (een joker geeft recht op een extra trekking)
 function defaultState() {
   return {
     bars: DEFAULT_BARS.map((b) => ({ ...b, status: "todo" })),
@@ -424,11 +424,16 @@ function parseCard(cardId) {
   const [suit, value] = cardId.split("-");
   return { value, suit, red: suit === "H" || suit === "D" };
 }
-const isNumberCard = (v) => /^\d+$/.test(v);
-const isFaceCard = (v) => v === "B" || v === "V" || v === "H";
-const ruleOf = (d) => (parseCard(d.cardId).value === "H" && d.hofnar ? HOFNAR : CARD_RULES[parseCard(d.cardId).value]);
+const ruleOf = (d) => CARD_RULES[parseCard(d.cardId).value];
 const drawsAt = (barId) => state.draws.filter((d) => d.barId === barId);
-const kingsDrawn = () => state.draws.filter((d) => parseCard(d.cardId).value === "H" && !d.hofnar).length;
+const playerDrawsAt = (barId, pid) => drawsAt(barId).filter((d) => d.playerId === pid);
+const isJoker = (d) => parseCard(d.cardId).value === "JOKER";
+
+// Mag deze speler (nog) een kaart trekken? 1 kaart per kroeg, plus 1 extra per joker.
+function canDraw(barId, pid) {
+  const own = playerDrawsAt(barId, pid);
+  return own.length < 1 + own.filter(isJoker).length;
+}
 
 // De kroeg waar nu kaarten getrokken worden (niet tijdens het eten).
 function drawBar() {
@@ -443,43 +448,16 @@ function cardFace(cardId, size = "") {
   return `<span class="pcard ${size} ${c.red ? "red" : "black"}"><span class="pc-val">${label}</span><span class="pc-sym">${sym}</span></span>`;
 }
 
-// Extra regels per kroeg: gelijke cijfers, gelijke plaatjes, koning gaat voor.
-function barExtras(barId) {
-  const ds = drawsAt(barId);
-  const notes = {};
-  const add = (pid, n) => { (notes[pid] = notes[pid] || []).push(n); };
-  const pils = [], shots = [];
-  const byValue = {};
-  ds.forEach((d) => { const v = parseCard(d.cardId).value; (byValue[v] = byValue[v] || []).push(d); });
-  Object.entries(byValue).forEach(([v, list]) => {
-    if (list.length < 2) return;
-    if (isNumberCard(v)) list.forEach((d) => { pils.push(d.playerId); add(d.playerId, "🍺 Pilsje ernaast (gelijk cijfer)"); });
-    if (isFaceCard(v)) list.forEach((d) => { shots.push(d.playerId); add(d.playerId, "🥃 Shotje (gelijk plaatje)"); });
-  });
-  const king = ds.find((d) => parseCard(d.cardId).value === "H" && !d.hofnar);
-  if (king) {
-    const kName = player(king.playerId)?.name ?? "?";
-    ds.forEach((d) => {
-      if (d === king) return;
-      if (ruleOf(d).style) add(d.playerId, `🤴 Kaart vervalt: koning ${kName} bepaalt de stijl`);
-      else add(d.playerId, `🤴 Binnen de stijl van koning ${kName}`);
-    });
-  }
-  return { notes, pils, shots, king };
-}
-
 function drawCard(pid) {
   const bar = drawBar();
   const p = player(pid);
-  if (!bar || !p) return;
-  if (drawsAt(bar.id).some((d) => d.playerId === pid)) return;
+  if (!bar || !p || !canDraw(bar.id, pid)) return;
   if (!state.deck || !state.deck.length) {
     state.deck = newDeck();
     toast("🔀 De stok is op: nieuwe stok geschud!");
   }
-  const cardId = state.deck.pop();
-  const hofnar = parseCard(cardId).value === "H" && kingsDrawn() >= MAX_KINGS;
-  const draw = { id: uid(), cardId, playerId: pid, barId: bar.id, time: Date.now(), hofnar };
+  const nr = playerDrawsAt(bar.id, pid).length + 1; // 2 = kaart voor het 2e biertje (na een joker)
+  const draw = { id: uid(), cardId: state.deck.pop(), playerId: pid, barId: bar.id, time: Date.now(), nr };
   state.draws.push(draw);
   save();
   showCard(draw);
@@ -488,16 +466,17 @@ function drawCard(pid) {
 function showCard(draw) {
   const p = player(draw.playerId);
   const r = ruleOf(draw);
-  const extras = barExtras(draw.barId).notes[draw.playerId] || [];
+  const again = isJoker(draw) && canDraw(draw.barId, draw.playerId);
   openModal(`
     <div class="card-reveal">
-      <div class="hint">${tag(p)} trekt…</div>
+      <div class="hint">${tag(p)} trekt${draw.nr > 1 ? ` voor biertje ${draw.nr}` : ""}…</div>
       ${cardFace(draw.cardId, "big")}
       <h2>${r.icon} ${esc(r.name)}</h2>
       <p class="big-text">${esc(r.rule)}</p>
-      ${draw.hofnar ? `<p class="hint">Er zijn al ${MAX_KINGS} koningen geweest, dus deze Heer is een Hofnar.</p>` : ""}
-      ${extras.map((n) => `<p class="extra-note">${esc(n)}</p>`).join("")}
-      <button data-modal="close">Proost! 🍻</button>
+      <div class="actions center">
+        ${again ? `<button data-modal="draw" data-id="${p.id}">🃏 Trek opnieuw</button>` : ""}
+        <button class="${again ? "secondary" : ""}" data-modal="close">Proost! 🍻</button>
+      </div>
     </div>`);
 }
 
@@ -507,6 +486,12 @@ function undoDraw(drawId) {
   state.draws = state.draws.filter((x) => x !== d);
   state.deck.splice(Math.floor(Math.random() * (state.deck.length + 1)), 0, d.cardId);
   save();
+}
+
+function drawButton(barId, p) {
+  if (!canDraw(barId, p.id)) return "";
+  const nr = playerDrawsAt(barId, p.id).length + 1;
+  return `<button data-action="draw" data-id="${p.id}">🃏 ${nr > 1 ? `Trek opnieuw (biertje ${nr})` : "Trek kaart"}</button>`;
 }
 
 function renderCardDraw() {
@@ -519,42 +504,38 @@ function renderCardDraw() {
       : `<p>Check eerst in bij een kroeg (Route → ✅ <b>We zijn er!</b>), dan kan iedereen een kaart trekken.</p>`;
     return;
   }
-  const ds = drawsAt(bar.id);
-  const ex = barExtras(bar.id);
   el.innerHTML = `
     <p class="draw-head">📍 <b>${esc(bar.name)}</b><br>
-      <span class="hint">🂠 nog ${state.deck.length} ${state.deck.length === 1 ? "kaart" : "kaarten"} in de stok · 🤴 ${Math.min(kingsDrawn(), MAX_KINGS)}/${MAX_KINGS} koningen getrokken</span></p>
+      <span class="hint">🂠 nog ${state.deck.length} ${state.deck.length === 1 ? "kaart" : "kaarten"} in de stok</span></p>
     ${state.players.map((p) => {
-      const d = ds.find((x) => x.playerId === p.id);
-      if (!d) return `
+      const own = playerDrawsAt(bar.id, p.id);
+      if (!own.length) return `
         <div class="draw-row">
           <span class="draw-name">${tag(p)}</span>
-          <button data-action="draw" data-id="${p.id}">🃏 Trek kaart</button>
+          ${drawButton(bar.id, p)}
         </div>`;
-      const r = ruleOf(d);
-      return `
+      return own.map((d) => {
+        const r = ruleOf(d);
+        return `
         <div class="draw-row drawn" data-action="show" data-id="${d.id}">
           ${cardFace(d.cardId)}
-          <div class="draw-text"><b>${tag(p)}: ${r.icon} ${esc(r.name)}</b>
+          <div class="draw-text"><b>${tag(p)}${d.nr > 1 ? ` (biertje ${d.nr})` : ""}: ${r.icon} ${esc(r.name)}</b>
             <small>${esc(r.rule)}</small>
-            ${(ex.notes[p.id] || []).map((n) => `<span class="extra-note">${esc(n)}</span>`).join("")}
           </div>
           <button class="link" data-action="undo-draw" data-id="${d.id}" title="Terugleggen">↩️</button>
         </div>`;
+      }).join("") + (canDraw(bar.id, p.id) ? `<div class="draw-row again"><span class="draw-name"></span>${drawButton(bar.id, p)}</div>` : "");
     }).join("")}`;
 }
 
 function renderCardRules() {
   const order = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "V", "H", "A", "JOKER"];
-  const label = { B: "Boer", V: "Vrouw", H: "Heer", A: "Aas", JOKER: "Joker" };
+  const label = { B: "Boer", V: "Vrouw", H: "Koning", A: "Aas", JOKER: "Joker" };
   $("#card-rules").innerHTML = `<div class="rule-list">${order.map((v) => {
     const r = CARD_RULES[v];
     return `<div class="rule-item"><span class="rule-val">${label[v] || v}</span><div><b>${r.icon} ${esc(r.name)}</b><small>${esc(r.rule)}</small></div></div>`;
-  }).join("")}
-    <div class="rule-item"><span class="rule-val">Heer 3+</span><div><b>${HOFNAR.icon} ${HOFNAR.name}</b><small>${esc(HOFNAR.rule)}</small></div></div>
-  </div>
-  <h3>Extra regels</h3>
-  ${CARD_EXTRAS.map((x) => `<p class="extra-rule">${x}</p>`).join("")}`;
+  }).join("")}</div>
+  <p class="extra-rule">${esc(CARD_TIP)}</p>`;
 }
 
 function renderCardHistory() {
@@ -577,20 +558,18 @@ function handleCardAction(e) {
   else if (action === "goto") goTab(id);
 }
 
-// "Nu geldt"-kaart bovenaan de route: wie welke kaart heeft in deze kroeg.
+// "Kaarten in ..."-kaart bovenaan de route: wie welke kaart heeft in deze kroeg.
 function renderNowRules() {
   const bar = drawBar();
   if (!bar) { $("#now-rules").innerHTML = ""; return; }
   const ds = drawsAt(bar.id);
-  const ex = barExtras(bar.id);
-  const missing = state.players.filter((p) => !ds.some((d) => d.playerId === p.id));
+  const todo = state.players.filter((p) => canDraw(bar.id, p.id));
   $("#now-rules").innerHTML = `
     <div class="card now-rules">
       <div class="label">🃏 Kaarten in ${esc(bar.name)}</div>
-      ${ds.map((d) => `<div class="now-row" data-action="show" data-id="${d.id}">${cardFace(d.cardId, "mini")} ${tag(player(d.playerId))}: <b>${esc(ruleOf(d).name)}</b>
-        ${(ex.notes[d.playerId] || []).map((n) => `<span class="extra-note">${esc(n)}</span>`).join("")}</div>`).join("")}
-      ${missing.length ? `<p class="hint">Nog trekken: ${missing.map((p) => tag(p)).join(", ")}</p>` : ""}
-      <button data-action="goto" data-id="kaarten">${missing.length ? "🃏 Kaarten trekken" : "🃏 Naar kaarten"}</button>
+      ${ds.map((d) => `<div class="now-row" data-action="show" data-id="${d.id}">${cardFace(d.cardId, "mini")} ${tag(player(d.playerId))}: <b>${esc(ruleOf(d).name)}</b></div>`).join("")}
+      ${todo.length ? `<p class="hint">Nog trekken: ${todo.map((p) => tag(p)).join(", ")}</p>` : ""}
+      <button data-action="goto" data-id="kaarten">${todo.length ? "🃏 Kaarten trekken" : "🃏 Naar kaarten"}</button>
     </div>`;
 }
 
@@ -795,6 +774,7 @@ function handleModal(e) {
   const el = e.target.closest("[data-modal]");
   if (!el) return;
   if (el.dataset.modal === "close") return closeModal();
+  if (el.dataset.modal === "draw") { closeModal(); return drawCard(el.dataset.id); }
   if (el.dataset.modal === "reveal") {
     const p = player(el.dataset.id);
     openModal(`<h2>🤫 Missie van ${esc(p.name)}</h2><p class="challenge big-text">${esc(state.missions[p.id].text)}</p>
@@ -925,20 +905,12 @@ function renderEind() {
 
   // Kaartstatistieken per speler
   const cardCount = (pid, pred) => state.draws.filter((d) => d.playerId === pid && pred(d)).length;
-  const extrasCount = { pils: {}, shots: {} };
-  state.bars.forEach((b) => {
-    const ex = barExtras(b.id);
-    ex.pils.forEach((pid) => { extrasCount.pils[pid] = (extrasCount.pils[pid] || 0) + 1; });
-    ex.shots.forEach((pid) => { extrasCount.shots[pid] = (extrasCount.shots[pid] || 0) + 1; });
-  });
-
   const awards = [
     { icon: "👑", title: "Koning van Brugge", desc: "meeste punten", score: (p) => p.points },
     { icon: "🍺", title: "Dorstige Duivel", desc: "meeste bieren", score: (p) => beersOf(p.id) },
     { icon: "🍀", title: "Geluksvogel", desc: "meeste jokers en azen", score: (p) => cardCount(p.id, (d) => ["JOKER", "A"].includes(parseCard(d.cardId).value)) },
-    { icon: "🤴", title: "Koningsbloed", desc: "vaakst kroegkoning", score: (p) => cardCount(p.id, (d) => parseCard(d.cardId).value === "H" && !d.hofnar) },
-    { icon: "🍺", title: "Pilsjesmagneet", desc: "meeste pilsjes ernaast", score: (p) => extrasCount.pils[p.id] || 0 },
-    { icon: "🥃", title: "Shotjeskampioen", desc: "meeste shotjes", score: (p) => extrasCount.shots[p.id] || 0 },
+    { icon: "🤴", title: "Koningsbloed", desc: "vaakst koning", score: (p) => cardCount(p.id, (d) => parseCard(d.cardId).value === "H") },
+    { icon: "🤢", title: "Kutbierkampioen", desc: "meeste kutbieren", score: (p) => cardCount(p.id, (d) => parseCard(d.cardId).value === "6") },
     { icon: "💧", title: "Waterkampioen", desc: "meeste glazen water", score: (p) => p.water },
     { icon: "🧐", title: "Bierkenner", desc: "meeste verschillende bieren gelogd", score: (p) => distinctOf(p.id) },
     { icon: "😍", title: "Optimist", desc: "hoogste gemiddelde beoordeling", score: avgRating, fmt: (v) => v.toFixed(1) + " ★" },

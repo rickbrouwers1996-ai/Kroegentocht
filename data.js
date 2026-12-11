@@ -220,32 +220,21 @@ const BEER_ABV = {
 
 // ---------- De Brugse Kaart ----------
 // In elke kroeg trekt iedereen één kaart; de regel geldt voor wie hem trekt, alleen in die kroeg.
-// "style: true" = stijlkaart (vervalt als er een kroegkoning is).
 const CARD_RULES = {
-  "2":  { icon: "🟤", name: "Dubbel",             rule: "Je drinkt een dubbel.", style: true },
-  "3":  { icon: "🟡", name: "Tripel",             rule: "Je drinkt een tripel.", style: true },
-  "4":  { icon: "⚫", name: "Quadrupel",          rule: "Je drinkt een quadrupel.", style: true },
-  "5":  { icon: "🤝", name: "Buddy",              rule: "Kies een buddy. Deze kroeg nemen jullie hetzelfde bier, drinken jullie alleen tegelijk en gaan jullie samen naar de bar en de wc." },
-  "6":  { icon: "🍋", name: "Zuur of IPA",        rule: "Je drinkt een zuur bier (geuze, kriek, Vlaams rood) of een IPA.", style: true },
-  "7":  { icon: "👉", name: "Zeven is Zelfde",    rule: "Je drinkt hetzelfde bier als degene rechts van jou." },
-  "8":  { icon: "📜", name: "Acht is Achteraan",  rule: "Je drinkt het allerlaatste bier van de bierkaart." },
-  "9":  { icon: "🎯", name: "Negen is Nummer",    rule: "De groep roept samen een getal. Je telt op de bierkaart en drinkt het bier op die plek." },
-  "10": { icon: "💎", name: "Tien is Top",        rule: "Je drinkt het duurste bier van de kaart." },
-  "B":  { icon: "🍺", name: "Barman kiest",       rule: "De barman kiest je bier." },
-  "V":  { icon: "👥", name: "Groep kiest",        rule: "De groep kiest je bier, en jij hebt geen stem." },
-  "H":  { icon: "🤴", name: "Kroegkoning",        rule: "Jij bepaalt de stijl die de hele groep in deze kroeg drinkt, plus één regel voor deze kroeg." },
-  "A":  { icon: "🎫", name: "Vrijkaart",          rule: "Je drinkt wat je wilt." },
-  "JOKER": { icon: "🃏", name: "Twee drinken",    rule: "Je drinkt twee bieren in deze kroeg." },
+  "2":  { icon: "🟤", name: "Dubbel",          rule: "Je drinkt een dubbel." },
+  "3":  { icon: "🟡", name: "Tripel",          rule: "Je drinkt een tripel." },
+  "4":  { icon: "⚫", name: "Quadrupel",       rule: "Je drinkt een quadrupel." },
+  "5":  { icon: "🤝", name: "Buddy",           rule: "Kies een buddy. Jullie drinken hetzelfde bier en drinken tegelijkertijd." },
+  "6":  { icon: "🤢", name: "Kutbier",         rule: "Je drinkt een kutbier: de groep kiest het bier van de kaart dat jij het minst lekker vindt." },
+  "7":  { icon: "📏", name: "Drankregel",      rule: "Je verzint een drankregel die deze kroeg voor iedereen geldt, en je drinkt hetzelfde bier als degene rechts van jou." },
+  "8":  { icon: "📜", name: "Allerlaatste",    rule: "Je drinkt het allerlaatste bier van de kaart." },
+  "9":  { icon: "🎯", name: "Nummer",          rule: "De groep roept een nummer. Je telt op de bierkaart en kiest dat bier." },
+  "10": { icon: "💎", name: "Duurste",         rule: "Je drinkt het duurste van de kaart (1 drankje)." },
+  "B":  { icon: "🍺", name: "Barman kiest",    rule: "De barman kiest je bier." },
+  "V":  { icon: "👥", name: "Groep kiest",     rule: "De groep kiest je bier." },
+  "H":  { icon: "🤴", name: "Koning",          rule: "Jij kiest het bier voor een ander, en jij krijgt zijn bier: wat hij volgens zijn eigen kaart had moeten drinken." },
+  "A":  { icon: "🎫", name: "Vrije keus",      rule: "Je drinkt wat je wilt." },
+  "JOKER": { icon: "🃏", name: "Joker",        rule: "Je drinkt 2 biertjes: één kies je zelf, voor het andere trek je opnieuw een kaart." },
 };
-// Na twee koningen in de tocht wordt elke volgende Heer een Hofnar.
-const HOFNAR = { icon: "🃏", name: "Hofnar", rule: "Jij kiest het bier van één andere speler." };
-const MAX_KINGS = 2;
 
-const CARD_EXTRAS = [
-  "🍺 <b>Gelijk cijfer = pilsje ernaast:</b> trekken twee of meer mensen in dezelfde kroeg hetzelfde cijfer, dan drinken zij allemaal een pilsje naast hun eigen bier.",
-  "🥃 <b>Gelijk plaatje = shotje:</b> trekken twee of meer mensen in dezelfde kroeg hetzelfde plaatje, dan drinken zij allemaal een shotje.",
-  "🤴 <b>De koning gaat voor:</b> zijn stijl geldt voor iedereen. Stijlkaarten (2, 3, 4, 6) vervallen; andere kaarten pas je toe binnen de stijl van de koning (bv. 10 = de duurste tripel).",
-  "🃏 <b>Hofnar:</b> zijn er al twee koningen getrokken, dan wordt elke volgende Heer een Hofnar: die kiest het bier van één andere speler.",
-  "🔁 <b>Zeven in een kring:</b> trekken jij en je rechterbuur allebei een 7, dan kiest de groep één bier voor jullie allebei.",
-  "🤷 <b>Niet beschikbaar:</b> heeft de kroeg geen bier dat aan je kaart voldoet, dan kiest de groep het dichtstbijzijnde alternatief.",
-];
+const CARD_TIP = "🤷 Heeft de kroeg geen bier dat bij je kaart past? Dan kiest de groep het dichtstbijzijnde alternatief.";

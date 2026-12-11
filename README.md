@@ -9,8 +9,7 @@ Ingesteld voor de ploeg: 🦁 Rick, 🦊 Nick L., 🐻 Nick M., 🐺 Dennis en �
 - **🗺️ Route**: 9 kroegen + etenstop in wandelvolgorde, verdeeld in middag / brouwerij & eten / avond op een kaart, met tip, opdracht en geschatte looptijd naar de volgende stop. Navigeren via Google Maps, afvinken, overslaan, herschikken en eigen kroegen toevoegen.
 - **🍻 Ploeg**: tellers voor bier, water en punten per persoon, met een waterherinnering bij 3 bier meer dan water.
 - **🃏 De Brugse Kaart** (hoofdspel): in elke kroeg trekt iedereen een kaart die bepaalt welk bier je drinkt.
-  2 Dubbel · 3 Tripel · 4 Quadrupel · 5 Buddy · 6 Zuur of IPA · 7 Zelfde als rechts · 8 Laatste van de kaart · 9 Nummer · 10 Duurste · Boer: barman kiest · Vrouw: groep kiest · Heer: kroegkoning (na 2 koningen: Hofnar) · Aas: vrijkaart · Joker: twee drinken.
-  Gelijk cijfer = pilsje ernaast, gelijk plaatje = shotje. De app houdt de stok (54 kaarten) bij en past de extra regels automatisch toe.
+  2 Dubbel · 3 Tripel · 4 Quadrupel · 5 Buddy (zelfde bier, tegelijk drinken) · 6 Kutbier · 7 Drankregel + zelfde bier als rechts · 8 Allerlaatste van de kaart · 9 Groep roept een nummer · 10 Duurste van de kaart · Boer: barman kiest · Vrouw: groep kiest · Koning: kies voor een ander en krijg zijn bier · Aas: drink wat je wilt · Joker: 2 biertjes, trek opnieuw voor het tweede.
 - **📝 Bier**: bierlogboek met sterrenscore per persoon en een top 10 van de beste bieren.
 - **🎲 Spel**: geheime missies (telefoon doorgeven, alleen de eigenaar kijkt), roulette en willekeurige opdrachten (inclusief Nick-duel).
 - **🏆 Eindstand**: de avond in cijfers (bieren, rondjes, km gelopen…) en awards zoals Koning van Brugge, Gulle Gever en Waterkampioen.

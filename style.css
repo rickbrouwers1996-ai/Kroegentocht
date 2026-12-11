@@ -228,3 +228,5 @@ nav button span { font-size: .65rem; }
 .history-cards span { cursor: pointer; }
 .now-row { padding: 4px 0; cursor: pointer; }
 .now-rules button { margin-top: 8px; }
+.actions.center { justify-content: center; }
+.draw-row.again { border-top: 0; padding-top: 0; justify-content: flex-end; }
