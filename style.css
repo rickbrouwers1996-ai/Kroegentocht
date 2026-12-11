@@ -163,3 +163,9 @@ nav button span { white-space: nowrap; }
 .food-option { background: var(--bg); color: var(--text); text-align: left; border: 2px solid transparent; }
 .food-option small { display: block; color: var(--muted); font-size: .8rem; }
 .food-option.chosen { border-color: var(--green); background: #e8f5ec; }
+
+/* ---------- v4: dagplanning ---------- */
+.phase-head { font-weight: 700; color: var(--bordeaux); margin: 14px 4px 6px; font-size: .95rem; }
+.phase-head:first-child { margin-top: 4px; }
+.card.warning { background: #fff1e0; border-left: 5px solid #e07a00; font-weight: 600; }
+.card.warning .actions { font-weight: 400; }

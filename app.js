@@ -1,5 +1,6 @@
 const STORAGE_KEY = "kroegentocht-brugge-v2";
 const BRUGGE = [51.2085, 3.2250];
+const ROUTE_VERSION = 2; // 2 = start om 14:00 (middagronde vóór De Halve Maan)
 
 // ---------- State ----------
 // players: [{ id, name, full, emoji, color, water, points }]
@@ -14,6 +15,7 @@ function defaultState() {
     rounds: [],
     missions: {},
     openId: null,
+    routeVersion: ROUTE_VERSION,
   };
 }
 
@@ -43,7 +45,13 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && Array.isArray(saved.bars) && Array.isArray(saved.players)) {
-      return { ...defaultState(), ...saved, bars: hydrateBars(saved.bars) };
+      let bars = hydrateBars(saved.bars);
+      // Nieuwe dagplanning: volgorde vernieuwen, maar alleen als de tocht nog niet begonnen is.
+      if ((saved.routeVersion || 1) < ROUTE_VERSION && !bars.some((b) => b.status === "done")) {
+        const rank = (b) => { const i = DEFAULT_BARS.findIndex((d) => d.id === b.id); return i < 0 ? 999 : i; };
+        bars = bars.map((b, i) => ({ b, i })).sort((x, y) => rank(x.b) - rank(y.b) || x.i - y.i).map((x) => x.b);
+      }
+      return { ...defaultState(), ...saved, bars, routeVersion: ROUTE_VERSION };
     }
   } catch (_) { /* corrupte opslag: begin opnieuw */ }
   return defaultState();
@@ -88,10 +96,37 @@ function timeInfo(bar) {
   const diff = Math.round((target - Date.now()) / 60000);
   let rel = "";
   if (bar.status === "todo") {
-    if (diff > 0 && diff <= 180) rel = diff >= 60 ? ` · nog ${Math.floor(diff / 60)}u${String(diff % 60).padStart(2, "0")}` : ` · nog ${diff} min`;
-    else if (diff <= 0 && diff > -60) rel = diff === 0 ? " · nu!" : ` · ${-diff} min te laat!`;
+    if (diff > 0 && diff <= 180) rel = ` · nog ${fmtMin(diff)}`;
+    else if (diff === 0) rel = " · nu!";
+    else if (diff < 0 && diff > -90) rel = bar.reserved ? ` · ${fmtMin(-diff)} te laat!` : ` · ${fmtMin(-diff)} achter op schema`;
   }
-  return `⏰ ${bar.time}${bar.reserved ? " · 📌 gereserveerd" : ""}${rel}`;
+  return `⏰ ${bar.time}${bar.reserved ? " · 📌 gereserveerd" : " · planning"}${rel}`;
+}
+
+const fmtMin = (min) => (min >= 60 ? `${Math.floor(min / 60)}u${String(min % 60).padStart(2, "0")}` : `${min} min`);
+const walkMin = (a, b) => Math.max(1, Math.round((distanceKm(a, b) * 1.3) / 5 * 60));
+
+function minutesUntil(time) {
+  const [h, m] = time.split(":").map(Number);
+  const t = new Date();
+  t.setHours(h, m, 0, 0);
+  return Math.round((t - Date.now()) / 60000);
+}
+
+// Waarschuwing als een reservering eraan komt terwijl we nog ergens anders zitten.
+function reservationWarning() {
+  const res = state.bars.find((b) => b.status === "todo" && b.reserved && b.time);
+  if (!res || res === nextBar()) return "";
+  const left = minutesUntil(res.time);
+  const here = currentBar();
+  const walk = here && here.lat != null && res.lat != null ? walkMin(here, res) : 10;
+  const leaveIn = left - walk;
+  if (left < -60 || leaveIn > 30) return "";
+  const msg = leaveIn > 0
+    ? `Over ${fmtMin(leaveIn)} vertrekken naar ${esc(res.name)} (reservering ${res.time}, ± ${walk} min lopen). Laatste rondje!`
+    : `Nu vertrekken naar ${esc(res.name)}! Reservering om ${res.time}, ± ${walk} min lopen.`;
+  return `<div class="card warning">⚠️ ${msg}
+    <div class="actions"><a class="btn" href="${navUrl(res)}" target="_blank" rel="noopener">🚶 Navigeer naar ${esc(res.name)}</a></div></div>`;
 }
 
 let state = loadState();
@@ -246,11 +281,11 @@ function renderHeader() {
 // ---------- Route ----------
 function renderNextStop() {
   const bar = nextBar();
-  if (!bar) { $("#next-stop").innerHTML = ""; return; }
+  if (!bar) { $("#next-stop").innerHTML = reservationWarning(); return; }
   const from = currentBar() !== bar ? currentBar() : null;
   const walk = from && from.lat != null && bar.lat != null
-    ? ` · ± ${Math.max(1, Math.round((distanceKm(from, bar) * 1.3) / 5 * 60))} min lopen` : "";
-  $("#next-stop").innerHTML = `
+    ? ` · ± ${walkMin(from, bar)} min lopen` : "";
+  $("#next-stop").innerHTML = reservationWarning() + `
     <div class="card next">
       <div class="label">Volgende stop${walk}</div>
       <h2>${esc(bar.name)}</h2>
@@ -265,14 +300,17 @@ function renderNextStop() {
 }
 
 function renderStops() {
+  let lastPhase = null;
   $("#stop-list").innerHTML = state.bars.map((bar, i) => {
+    const phaseHead = bar.phase && bar.phase !== lastPhase ? `<li class="phase-head">${PHASES[bar.phase] || ""}</li>` : "";
+    if (bar.phase) lastPhase = bar.phase;
     const open = state.openId === bar.id;
     const won = bar.challengeWinners || [];
     const playerBtns = state.players.map((p) =>
       `<button class="small ${won.includes(p.id) ? "success" : "secondary"}" data-action="award" data-id="${bar.id}" data-player="${p.id}">${won.includes(p.id) ? "⭐" : "☆"} ${esc(p.name)}</button>`
     ).join("");
     const beersHere = state.beers.filter((b) => b.barId === bar.id).length;
-    return `
+    return `${phaseHead}
       <li class="stop ${bar.status} ${open ? "open" : ""}">
         <div class="stop-head" data-action="toggle" data-id="${bar.id}">
           <div class="stop-num">${bar.status === "done" ? "✓" : i + 1}</div>

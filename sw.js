@@ -1,5 +1,5 @@
 // Offline-ondersteuning: app-bestanden uit de cache, op de achtergrond verversen.
-const CACHE = "kroegentocht-v2";
+const CACHE = "kroegentocht-v4";
 const SHELL = ["./", "index.html", "style.css", "app.js", "data.js", "manifest.json", "icon.svg",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 
@@ -16,7 +16,6 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  const isTile = url.hostname.endsWith("tile.openstreetmap.org");
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(e.request, { ignoreSearch: url.origin === location.origin });
@@ -24,8 +23,10 @@ self.addEventListener("fetch", (e) => {
         if (res.ok || res.type === "opaque") cache.put(e.request, res.clone());
         return res;
       }).catch(() => cached);
-      // Kaarttegels en app-bestanden: cache eerst als beschikbaar (snel + offline), anders netwerk.
-      return cached && (isTile || url.origin === location.origin || url.hostname === "unpkg.com") ? cached : network;
+      // Eigen app-bestanden: netwerk eerst (altijd de nieuwste versie), cache als er geen bereik is.
+      if (url.origin === location.origin) return network.then((res) => res || cached);
+      // Kaarttegels en Leaflet: cache eerst (snel + offline), anders netwerk.
+      return cached || network;
     })
   );
 });
