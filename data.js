@@ -218,44 +218,34 @@ const BEER_ABV = {
   "jupiler": 5.2, "leffe blond": 6.6,
 };
 
-// Huisregels: de groep kiest welke gelden. auto = de app helpt mee.
-const HOUSE_RULES = [
-  { id: "trapje", icon: "🪜", title: "Trapje op, trapje af", auto: true,
-    desc: "Tot het eten moet elk bier minstens even sterk zijn als je vorige. Na het eten gaat het trapje af: elk bier even sterk of lichter. De app checkt het bij het bierlogboek. Trapje gebroken = strafpunt." },
-  { id: "kleuren", icon: "🎨", title: "Kleurentrapje",
-    desc: "Variant op het trapje: blond → amber → bruin → donker, en na het eten weer terug naar blond." },
-  { id: "koning", icon: "🤴", title: "Kroegkoning", auto: true,
-    desc: "In elke kroeg wijst de app een koning aan (iedereen komt eerlijk aan de beurt) met een koninklijk decreet dat geldt tot de volgende kroeg." },
-  { id: "woord", icon: "🚫", title: "Verboden woord", auto: true,
-    desc: "Per kroeg kiest de app een verboden woord. Wie het zegt: strafpunt." },
-  { id: "nick", icon: "🦊", title: "Welke Nick?",
-    desc: "Wie alleen 'Nick' zegt, moet binnen 3 seconden 'L.' of 'M.' toevoegen. Te laat? Strafpunt." },
-  { id: "links", icon: "🤚", title: "Linkerhand",
-    desc: "Drinken alleen met je niet-schrijfhand. Betrapt = strafpunt." },
-  { id: "telefoon", icon: "📱", title: "Telefoontoren",
-    desc: "In elke kroeg gaan de telefoons op een stapel. Wie als eerste de zijne pakt, krijgt een strafpunt (de kapitein met de app uitgezonderd)." },
-  { id: "water", icon: "💧", title: "Wet van drie", auto: true,
-    desc: "Elk derde drankje is water. De app geeft een seintje bij 2 bier meer dan water." },
-  { id: "klokslag", icon: "🕐", title: "Klokslag", auto: true,
-    desc: "Op elk heel uur staat iedereen op en proost. De laatste krijgt een strafpunt. De app geeft een seintje." },
-  { id: "duim", icon: "👍", title: "Duimmeester",
-    desc: "Wie het laatst de kroeg binnenkomt, is duimmeester. Legt hij stiekem zijn duim op tafel, dan doet iedereen mee. De laatste die het doorheeft: strafpunt." },
-  { id: "joker", icon: "🃏", title: "Joker", auto: true,
-    desc: "Iedereen heeft één joker per tocht: één strafpunt of opdracht weigeren. Inzetten bij Ploeg." },
-];
-const DEFAULT_RULES = ["trapje", "koning", "woord", "nick"];
+// ---------- De Brugse Kaart ----------
+// In elke kroeg trekt iedereen één kaart; de regel geldt voor wie hem trekt, alleen in die kroeg.
+// "style: true" = stijlkaart (vervalt als er een kroegkoning is).
+const CARD_RULES = {
+  "2":  { icon: "🟤", name: "Dubbel",             rule: "Je drinkt een dubbel.", style: true },
+  "3":  { icon: "🟡", name: "Tripel",             rule: "Je drinkt een tripel.", style: true },
+  "4":  { icon: "⚫", name: "Quadrupel",          rule: "Je drinkt een quadrupel.", style: true },
+  "5":  { icon: "🤝", name: "Buddy",              rule: "Kies een buddy. Deze kroeg nemen jullie hetzelfde bier, drinken jullie alleen tegelijk en gaan jullie samen naar de bar en de wc." },
+  "6":  { icon: "🍋", name: "Zuur of IPA",        rule: "Je drinkt een zuur bier (geuze, kriek, Vlaams rood) of een IPA.", style: true },
+  "7":  { icon: "👉", name: "Zeven is Zelfde",    rule: "Je drinkt hetzelfde bier als degene rechts van jou." },
+  "8":  { icon: "📜", name: "Acht is Achteraan",  rule: "Je drinkt het allerlaatste bier van de bierkaart." },
+  "9":  { icon: "🎯", name: "Negen is Nummer",    rule: "De groep roept samen een getal. Je telt op de bierkaart en drinkt het bier op die plek." },
+  "10": { icon: "💎", name: "Tien is Top",        rule: "Je drinkt het duurste bier van de kaart." },
+  "B":  { icon: "🍺", name: "Barman kiest",       rule: "De barman kiest je bier." },
+  "V":  { icon: "👥", name: "Groep kiest",        rule: "De groep kiest je bier, en jij hebt geen stem." },
+  "H":  { icon: "🤴", name: "Kroegkoning",        rule: "Jij bepaalt de stijl die de hele groep in deze kroeg drinkt, plus één regel voor deze kroeg." },
+  "A":  { icon: "🎫", name: "Vrijkaart",          rule: "Je drinkt wat je wilt." },
+  "JOKER": { icon: "🃏", name: "Twee drinken",    rule: "Je drinkt twee bieren in deze kroeg." },
+};
+// Na twee koningen in de tocht wordt elke volgende Heer een Hofnar.
+const HOFNAR = { icon: "🃏", name: "Hofnar", rule: "Jij kiest het bier van één andere speler." };
+const MAX_KINGS = 2;
 
-const FORBIDDEN_WORDS = ["ja", "nee", "bier", "Brugge", "drinken", "ik", "proost", "glas", "oké", "wc", "zo", "echt"];
-
-const KING_DECREES = [
-  "Iedereen spreekt de koning aan met 'Majesteit'.",
-  "Geen voornamen. Wie er toch een gebruikt: strafpunt.",
-  "Elke zin eindigt met 'jongen'.",
-  "Voor elke slok zeg je 'santé'.",
-  "Niemand mag naar zijn telefoon kijken (behalve de koning).",
-  "Wie vloekt: strafpunt.",
-  "Iedereen praat met een Frans accent.",
-  "Wie lacht om een grap van de koning krijgt een punt. Wie niet lacht: strafpunt.",
-  "Niemand mag wijzen. Met je elleboog mag wel.",
-  "De koning kiest wie de volgende keer naar de bar gaat.",
+const CARD_EXTRAS = [
+  "🍺 <b>Gelijk cijfer = pilsje ernaast:</b> trekken twee of meer mensen in dezelfde kroeg hetzelfde cijfer, dan drinken zij allemaal een pilsje naast hun eigen bier.",
+  "🥃 <b>Gelijk plaatje = shotje:</b> trekken twee of meer mensen in dezelfde kroeg hetzelfde plaatje, dan drinken zij allemaal een shotje.",
+  "🤴 <b>De koning gaat voor:</b> zijn stijl geldt voor iedereen. Stijlkaarten (2, 3, 4, 6) vervallen; andere kaarten pas je toe binnen de stijl van de koning (bv. 10 = de duurste tripel).",
+  "🃏 <b>Hofnar:</b> zijn er al twee koningen getrokken, dan wordt elke volgende Heer een Hofnar: die kiest het bier van één andere speler.",
+  "🔁 <b>Zeven in een kring:</b> trekken jij en je rechterbuur allebei een 7, dan kiest de groep één bier voor jullie allebei.",
+  "🤷 <b>Niet beschikbaar:</b> heeft de kroeg geen bier dat aan je kaart voldoet, dan kiest de groep het dichtstbijzijnde alternatief.",
 ];

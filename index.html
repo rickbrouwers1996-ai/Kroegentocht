@@ -39,17 +39,25 @@
       </details>
     </section>
 
+    <!-- KAARTEN -->
+    <section id="tab-kaarten" class="tab">
+      <div class="card">
+        <h2>🃏 De Brugse Kaart</h2>
+        <div id="card-draw"></div>
+      </div>
+      <details class="card">
+        <summary>📖 Spelregels</summary>
+        <p class="hint">In elke kroeg trekt iedereen één kaart. De regel geldt voor wie hem trekt, alleen in die kroeg.</p>
+        <div id="card-rules"></div>
+      </details>
+      <div class="card">
+        <h2>📜 Getrokken kaarten</h2>
+        <div id="card-history"></div>
+      </div>
+    </section>
+
     <!-- PLOEG -->
     <section id="tab-ploeg" class="tab">
-      <div class="card round-card">
-        <h2>🍻 Rondje</h2>
-        <p>Aan de beurt: <b id="round-next"></b></p>
-        <div class="row">
-          <select id="round-payer"></select>
-          <button id="round-btn">Gegeven!</button>
-        </div>
-        <p class="hint">Iedereen krijgt automatisch +1 🍺 en de betaler +1 💸. Wie de minste rondjes gaf, is als volgende aan de beurt.</p>
-      </div>
       <div id="player-cards"></div>
       <details class="card">
         <summary>➕ Deelnemer toevoegen</summary>
@@ -71,7 +79,6 @@
             <input name="abv" type="number" step="0.1" min="0" max="20" placeholder="% alc." class="abv">
           </div>
           <datalist id="beer-list"></datalist>
-          <p id="stair-hint" class="stair-hint"></p>
           <div class="stars" id="beer-stars"></div>
           <button type="submit">Opslaan</button>
         </form>
@@ -88,12 +95,6 @@
 
     <!-- SPEL -->
     <section id="tab-spel" class="tab">
-      <div class="card">
-        <h2>📜 Huisregels</h2>
-        <p class="hint">Vink aan wat er vandaag geldt. 🤖 = de app helpt mee.</p>
-        <div id="rules"></div>
-        <p class="penalty-note"><b>🟥 Strafpunt?</b> De groep kiest: een glas water in één keer, bitterballen of chips halen voor de groep, of een opdracht uit 🃏 hieronder. Wie aan het eind de meeste strafpunten heeft, haalt morgen de koffiekoeken. ☕🥐</p>
-      </div>
       <div class="card">
         <h2>🕵️ Geheime missies</h2>
         <p class="hint">Iedereen krijgt een geheime missie. Geef de telefoon door: alleen de eigenaar mag kijken! Voltooid = ⭐⭐⭐.</p>
@@ -135,10 +136,11 @@
 
   <nav>
     <button data-tab="route" class="active">🗺️<span>Route</span></button>
+    <button data-tab="kaarten">🃏<span>Kaarten</span></button>
     <button data-tab="ploeg">🍻<span>Ploeg</span></button>
     <button data-tab="bier">📝<span>Bier</span></button>
     <button data-tab="spel">🎲<span>Spel</span></button>
-    <button data-tab="eind">🏆<span>Eindstand</span></button>
+    <button data-tab="eind">🏆<span>Eind</span></button>
   </nav>
 
   <div id="modal" class="modal" hidden><div class="modal-box"><div id="modal-content"></div></div></div>
