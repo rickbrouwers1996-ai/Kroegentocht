@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7a1f2b">
+  <title>Kroegentocht Brugge</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🍺 Kroegentocht Brugge</h1>
+    <div class="progress"><div id="progress-bar"></div></div>
+    <p id="progress-text"></p>
+  </header>
+
+  <main>
+    <!-- ROUTE -->
+    <section id="tab-route" class="tab active">
+      <div id="map"></div>
+      <div id="next-stop"></div>
+      <ol id="stop-list"></ol>
+      <details class="card">
+        <summary>➕ Eigen kroeg toevoegen</summary>
+        <form id="add-bar-form">
+          <input name="name" placeholder="Naam van de kroeg" required>
+          <input name="address" placeholder="Adres (bv. Markt 1)" required>
+          <p class="hint">Tik daarna op de kaart om de locatie te kiezen (optioneel).</p>
+          <button type="submit">Toevoegen</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- SCORES -->
+    <section id="tab-scores" class="tab">
+      <div class="card">
+        <h2>Deelnemers</h2>
+        <form id="add-player-form" class="row">
+          <input name="name" placeholder="Naam" required maxlength="20">
+          <button type="submit">+</button>
+        </form>
+        <table id="score-table">
+          <thead><tr><th>Naam</th><th>🍺</th><th>💧</th><th>⭐</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint">🍺 = bier, 💧 = water, ⭐ = punten voor opdrachten. Tik + / − om te tellen.</p>
+      </div>
+    </section>
+
+    <!-- SPELLETJES -->
+    <section id="tab-games" class="tab">
+      <div class="card">
+        <h2>🎲 Wie betaalt het rondje?</h2>
+        <div id="roulette-result" class="big">?</div>
+        <button id="roulette-btn">Draai!</button>
+      </div>
+      <div class="card">
+        <h2>🃏 Willekeurige opdracht</h2>
+        <div id="challenge-result" class="big small"></div>
+        <button id="challenge-btn">Nieuwe opdracht</button>
+      </div>
+      <div class="card">
+        <h2>⚙️ Instellingen</h2>
+        <button id="reset-btn" class="danger">Alles resetten</button>
+        <p class="hint">Gegevens worden alleen op dit toestel bewaard. Spreek af wie de "kapitein" is die de scores bijhoudt.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="route" class="active">🗺️<span>Route</span></button>
+    <button data-tab="scores">🏆<span>Scores</span></button>
+    <button data-tab="games">🎲<span>Spelletjes</span></button>
+  </nav>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
