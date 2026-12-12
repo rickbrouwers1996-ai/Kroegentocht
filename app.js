@@ -814,6 +814,45 @@ function newChallenge() {
   $("#challenge-result").textContent = random(pool);
 }
 
+// ---------- Overzicht kopiëren (voor de groepsapp) ----------
+function overviewText() {
+  const lines = ["🍺 *Kroegentocht Brugge*", state.players.map((p) => `${p.emoji} ${p.name}`).join(" · "), ""];
+  let phase = null, nr = 0;
+  state.bars.forEach((b) => {
+    if (b.status === "skipped") return;
+    if (b.phase && b.phase !== phase) {
+      phase = b.phase;
+      lines.push("", `*${PHASES[phase]}*`);
+    }
+    nr++;
+    const time = b.time ? `${b.time}${b.reserved ? " 📌" : ""} ` : "";
+    if (b.type === "food" && !b.choice) {
+      lines.push(`${nr}. ${time}🍽️ *Avondeten* (nog te kiezen):`);
+      FOOD_OPTIONS.forEach((o) => lines.push(`   • ${o.name}, ${o.address} – ${o.kind}`));
+    } else {
+      lines.push(`${nr}. ${time}*${b.name.replace(/^🍽️ /, "🍽️ ")}*${b.reserved ? " (gereserveerd)" : ""}`);
+      lines.push(`   📍 ${b.address}`);
+    }
+  });
+  lines.push("", "📌 = gereserveerd · andere tijden zijn een richtlijn");
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+async function copyOverview() {
+  const text = overviewText();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("📋 Overzicht gekopieerd, plak het in de groepsapp");
+  } catch (_) {
+    // Geen klembord-toegang: toon de tekst om zelf te selecteren
+    openModal(`<h2>📋 Overzicht</h2><textarea class="copy-area" readonly>${esc(text)}</textarea>
+      <p class="hint">Houd de tekst ingedrukt om te kopiëren.</p><button data-modal="close">Sluiten</button>`);
+    const ta = document.querySelector(".copy-area");
+    ta.focus();
+    ta.select();
+  }
+}
+
 // ---------- Delen ----------
 // Vaste kroeg- en spelergegevens staan al in data.js; stuur alleen wat veranderd is mee.
 function compactState() {
@@ -1020,6 +1059,7 @@ function setupEvents() {
   $("#roulette-btn").addEventListener("click", spinRoulette);
   $("#challenge-btn").addEventListener("click", newChallenge);
   $("#share-btn").addEventListener("click", shareState);
+  $("#copy-overview").addEventListener("click", copyOverview);
   $("#reset-btn").addEventListener("click", () => {
     if (!confirm("Route, scores, logboek, kaarten en missies wissen?")) return;
     state = defaultState();

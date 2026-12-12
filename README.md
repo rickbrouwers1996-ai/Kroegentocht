@@ -13,6 +13,7 @@ Ingesteld voor de ploeg: 🦁 Rick, 🦊 Nick L., 🐻 Nick M., 🐺 Dennis en �
 - **📝 Bier**: bierlogboek met sterrenscore per persoon en een top 10 van de beste bieren.
 - **🎲 Spel**: geheime missies (telefoon doorgeven, alleen de eigenaar kijkt), roulette en willekeurige opdrachten (inclusief Nick-duel).
 - **🏆 Eindstand**: de avond in cijfers (bieren, rondjes, km gelopen…) en awards zoals Koning van Brugge, Gulle Gever en Waterkampioen.
+- **📋 Kopieer overzicht**: knop onder de route die de actuele route (tijden, adressen, gekozen restaurant) als tekst kopieert voor de groepsapp.
 - **🔗 Stand delen**: één link naar de groepsapp; wie hem opent, krijgt dezelfde stand.
 - **📱 Installeerbaar en offline**: "Zet op beginscherm"; werkt ook bij slecht bereik (na één keer laden).
 

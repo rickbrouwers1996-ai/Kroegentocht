@@ -230,3 +230,5 @@ nav button span { font-size: .65rem; }
 .now-rules button { margin-top: 8px; }
 .actions.center { justify-content: center; }
 .draw-row.again { border-top: 0; padding-top: 0; justify-content: flex-end; }
+button.wide { width: 100%; margin-bottom: 12px; }
+.copy-area { width: 100%; height: 50vh; font: .85rem/1.4 ui-monospace, monospace; border: 1px solid #d8ccbb; border-radius: 8px; padding: 8px; }
