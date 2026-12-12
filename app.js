@@ -70,6 +70,7 @@ function applyFoodChoice(bar, optionId) {
     address: opt.address,
     lat: opt.lat, lng: opt.lng,
     tip: opt.tip,
+    highlight: opt.highlight,
   });
 }
 
@@ -828,10 +829,14 @@ function overviewText() {
     const time = b.time ? `${b.time}${b.reserved ? " 📌" : ""} ` : "";
     if (b.type === "food" && !b.choice) {
       lines.push(`${nr}. ${time}🍽️ *Avondeten* (nog te kiezen):`);
-      FOOD_OPTIONS.forEach((o) => lines.push(`   • ${o.name}, ${o.address} – ${o.kind}`));
+      FOOD_OPTIONS.forEach((o) => {
+        lines.push(`   • *${o.name}*, ${o.address}`);
+        lines.push(`     ✨ ${o.kind}: ${o.highlight.charAt(0).toLowerCase()}${o.highlight.slice(1)}`);
+      });
     } else {
       lines.push(`${nr}. ${time}*${b.name.replace(/^🍽️ /, "🍽️ ")}*${b.reserved ? " (gereserveerd)" : ""}`);
       lines.push(`   📍 ${b.address}`);
+      if (b.highlight) lines.push(`   ✨ ${b.highlight}`);
     }
   });
   lines.push("", "📌 = gereserveerd · andere tijden zijn een richtlijn");

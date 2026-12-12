@@ -5,6 +5,7 @@
 const DEFAULT_BARS = [
   {
     id: "vlissinghe",
+    highlight: "Een van de oudste cafés van Brugge (sinds 1515), met tuin en petanquebaan",
     time: "14:00",
     phase: "middag",
     name: "Herberg Vlissinghe",
@@ -15,6 +16,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "rose-red",
+    highlight: "Rozen aan het plafond en een sterke selectie trappisten",
     time: "14:50",
     phase: "middag",
     name: "Café Rose Red",
@@ -25,6 +27,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "garre",
+    highlight: "Verstopt in een steegje bij de Markt; huisbier Tripel van de Garre (11%) met kaasblokjes",
     time: "15:35",
     phase: "middag",
     name: "Staminee De Garre",
@@ -35,6 +38,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "2be",
+    highlight: "Muur vol Belgische bieren en een terras aan het water",
     time: "16:15",
     phase: "middag",
     name: "2be Beer Wall",
@@ -45,6 +49,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "halve-maan",
+    highlight: "Brouwerij van Brugse Zot en Straffe Hendrik, bekend van de bierpijpleiding onder de stad",
     time: "17:00",
     phase: "brouwerij",
     name: "Brouwerij De Halve Maan",
@@ -67,6 +72,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "cambrinus",
+    highlight: "Bierkaart met honderden bieren",
     time: "20:30",
     phase: "avond",
     name: "Bierbrasserie Cambrinus",
@@ -77,6 +83,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "trappiste",
+    highlight: "Sfeervolle middeleeuwse kelder uit de 13e eeuw",
     time: "21:30",
     phase: "avond",
     name: "Le Trappiste",
@@ -87,6 +94,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "poatersgat",
+    highlight: "Kelderbar achter een klein deurtje: goed zoeken!",
     time: "22:30",
     phase: "avond",
     name: "'t Poatersgat",
@@ -97,6 +105,7 @@ const DEFAULT_BARS = [
   },
   {
     id: "eiermarkt",
+    highlight: "Pleintje met cafés naast elkaar die laat open zijn",
     time: "23:30",
     phase: "avond",
     name: "Eiermarkt (afsluiter)",
@@ -160,6 +169,7 @@ const SECRET_MISSIONS = [
 const FOOD_OPTIONS = [
   {
     id: "brasserie-halve-maan",
+    highlight: "Na de brouwerij gewoon blijven zitten",
     name: "Brasserie De Halve Maan",
     address: "Walplein 26",
     lat: 51.2026, lng: 3.2249,
@@ -168,6 +178,7 @@ const FOOD_OPTIONS = [
   },
   {
     id: "cambrinus",
+    highlight: "Eten en meteen door met de enorme bierkaart",
     name: "Bierbrasserie Cambrinus",
     address: "Philipstockstraat 19",
     lat: 51.2096, lng: 3.2266,
@@ -177,6 +188,7 @@ const FOOD_OPTIONS = [
   },
   {
     id: "vlaamsche-pot",
+    highlight: "Stoverij, waterzooi en mosselen in Vlaamse potten",
     name: "De Vlaamsche Pot",
     address: "Helmstraat 3",
     lat: 51.2068, lng: 3.2219,
@@ -185,6 +197,7 @@ const FOOD_OPTIONS = [
   },
   {
     id: "den-dyver",
+    highlight: "Gerechten met bier, per gang een bijpassend bier",
     name: "Den Dyver",
     address: "Dijver 5",
     lat: 51.2065, lng: 3.2273,
@@ -193,6 +206,7 @@ const FOOD_OPTIONS = [
   },
   {
     id: "frituur",
+    highlight: "Echte Belgische frieten, snel en goedkoop",
     name: "Frituur Chez Vincent",
     address: "Sint-Salvatorskerkhof 1",
     lat: 51.2055, lng: 3.2216,
