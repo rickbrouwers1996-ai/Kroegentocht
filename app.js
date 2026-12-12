@@ -26,7 +26,9 @@ function defaultState() {
 const BAR_DYNAMIC = ["status", "checkinTime", "challengeWinners", "time", "reserved", "choice", "autoSkipped"];
 
 function hydrateBars(saved) {
-  const bars = saved.map((b) => {
+  // Standaardstops die uit de route zijn gehaald (bv. Vlissinghe) weglaten, tenzij al bezocht.
+  const kept = saved.filter((b) => b.custom || b.status === "done" || DEFAULT_BARS.some((d) => d.id === b.id));
+  const bars = kept.map((b) => {
     const def = DEFAULT_BARS.find((d) => d.id === b.id);
     if (!def || b.custom) return b;
     const bar = { ...def, status: "todo" };

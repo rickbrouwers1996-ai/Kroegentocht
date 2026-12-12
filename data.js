@@ -4,15 +4,15 @@
 // Coördinaten zijn bij benadering; openingsuren wisselen, check ze vooraf!
 const DEFAULT_BARS = [
   {
-    id: "vlissinghe",
-    highlight: "Een van de oudste cafés van Brugge (sinds 1515), met tuin en petanquebaan",
+    id: "republiek",
+    highlight: "Groot café met binnenplaats en terras, genoeg plek voor de hele groep",
     time: "14:00",
     phase: "middag",
-    name: "Herberg Vlissinghe",
-    address: "Blekersstraat 2",
-    lat: 51.2132, lng: 3.2306,
-    tip: "Startpunt! Een van de oudste cafés van Brugge (sinds 1515). Achteraan een tuin met petanquebaan, ideaal overdag.",
-    challenge: "Potje petanque: verliezend team trakteert op de volgende stop.",
+    name: "De Republiek",
+    address: "Sint-Jakobsstraat 36",
+    lat: 51.2099, lng: 3.2212,
+    tip: "Startpunt! Ruim café met binnenplaats; met vijf man vind je hier makkelijk een tafel. Rose Red is een paar minuten lopen.",
+    challenge: "Startfoto met de hele ploeg! Iedereen voorspelt wie vandaag als eerste een kutbier (6) trekt. Goed geraden = punt.",
   },
   {
     id: "rose-red",

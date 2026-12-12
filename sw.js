@@ -1,5 +1,5 @@
 // Offline-ondersteuning: app-bestanden uit de cache, op de achtergrond verversen.
-const CACHE = "kroegentocht-v9";
+const CACHE = "kroegentocht-v10";
 const SHELL = ["./", "index.html", "style.css", "app.js", "data.js", "manifest.json", "icon.svg",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 
